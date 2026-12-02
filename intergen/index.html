@@ -118,7 +118,9 @@
       flex-direction: column;
       gap: clamp(10px, 1.6vh, 20px);
     }
-    .warmup { overflow: hidden; }
+    .warmup, .cars, .setup { overflow: hidden; }
+    .cars-main, .setup-grid { flex: 1; min-height: 0; overflow: auto; }
+    .cars .bar, .setup .setup-foot { flex: 0 0 auto; }
     .warmup-grid {
       flex: 1;
       min-height: 0;
@@ -207,7 +209,8 @@
       min-height: 1.2em;
       flex: 0 0 auto;
     }
-    .practice .bar { max-width: 980px; margin: 0 auto; width: 100%; }
+    .practice .bar { max-width: 1100px; margin: 0 auto; width: 100%; }
+    .practice .bar button { min-width: 0; }
     .practice .board-wrap {
       height: 100%;
       width: 100%;
@@ -1071,9 +1074,11 @@
       wrap.append(buildBoard(true));
       screen.append(wrap);
       var foot = el("footer", { class: "bar" });
-      var action = el("button", { class: "primary xl", type: "button", id: "practice-action", text: practiceActionLabel() });
+      var action = el("button", { class: "xl", type: "button", id: "practice-action", text: practiceActionLabel() });
       action.addEventListener("click", onPracticeAction);
-      foot.append(action);
+      var cars = el("button", { class: "primary xl", type: "button", id: "pick-car", text: "Pick your car" });
+      cars.addEventListener("click", function () { showScreen("cars"); });
+      foot.append(action, cars);
       screen.append(foot);
       root.append(screen);
       paintPractice();
@@ -1081,7 +1086,6 @@
 
     function practiceActionLabel() {
       if (!ui.practiceShown) return "Show the square";
-      if (ui.practiceIndex >= PRACTICE.length - 1) return "Pick your car";
       return "Next square";
     }
 
@@ -1139,8 +1143,9 @@
         ui.hover = "";
         showScreen("game");
       });
-      main.append(start);
-      screen.append(bar, main);
+      var foot = el("footer", { class: "bar" });
+      foot.append(start);
+      screen.append(bar, main, foot);
       root.append(screen);
     }
 
