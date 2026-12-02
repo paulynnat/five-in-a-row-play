@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en-GB" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="google" content="notranslate">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Group game</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%231c2c4a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #f7f6f3;
+      --paper: #ffffff;
+      --ink: #1c2c4a;
+      --muted: #1c2c4a;
+      --line: #1c2c4a;
+      --rose: #8d3048;
+      --pine: #1b4334;
+      --gold: #e4c98a;
+      --gold-soft: #f8efd8;
+      --cell: 52px;
+      --lab: 32px;
+      --stone: 40px;
+      --lab-font: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+    button, input { font-family: inherit; color: inherit; }
+    button {
+      cursor: pointer;
+      border-radius: 14px;
+      border: 3px solid var(--ink);
+      background: transparent;
+      min-height: clamp(44px, 7vh, 64px);
+      padding: 8px 16px;
+      font-size: clamp(16px, 2.4vh, 24px);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    button.primary { background: var(--rose); border-color: var(--rose); color: #fff8f6; }
+    button.xl {
+      min-height: clamp(48px, 8vh, 88px);
+      font-size: clamp(18px, 3.4vh, 34px);
+      border-radius: 18px;
+      padding: clamp(8px, 1.2vh, 12px) 22px;
+    }
+    button:hover { background: rgba(28, 44, 74, 0.06); }
+    button.primary:hover { background: #74283c; }
+    button:disabled { opacity: 0.38; cursor: not-allowed; }
+    button:disabled:hover { background: transparent; }
+    button.primary:disabled:hover { background: var(--rose); }
+    button[aria-pressed="true"] { background: var(--rose); border-color: var(--rose); color: #fff8f6; }
+    :focus-visible { outline: 4px solid var(--rose); outline-offset: 3px; }
+    h1, h2, h3, p { margin: 0; }
+    #app { min-height: 100dvh; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(10px, 1.6vw, 18px);
+      min-height: clamp(48px, 8vh, 76px);
+      flex: 0 0 auto;
+    }
+    .topbar h1 { font-size: clamp(22px, 4vh, 40px); font-weight: 800; letter-spacing: -0.03em; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+
+    .start {
+      padding: clamp(12px, 2.2vh, 28px) clamp(18px, 3vw, 44px) clamp(16px, 3vh, 40px);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: auto;
+    }
+    .start-main {
+      width: min(1480px, 100%);
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2vh, 24px);
+    }
+    .start h1 { font-size: clamp(32px, 6.4vh, 76px); letter-spacing: -0.035em; font-weight: 800; line-height: 1.05; }
+    .lede { font-size: clamp(16px, 2.8vh, 30px); max-width: 36ch; }
+    .count { font-size: clamp(16px, 2.8vh, 30px); font-weight: 800; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vh, 28px); margin-top: clamp(4px, 1vh, 10px); }
+    .choice {
+      min-height: clamp(0px, 30vh, 380px);
+      text-align: left;
+      padding: clamp(16px, 2.6vh, 36px);
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(8px, 1.4vh, 16px);
+      border-radius: 28px;
+      border-width: 4px;
+    }
+    .choice:hover { background: #fffdf8; }
+    .kicker { font-size: clamp(14px, 2vh, 22px); font-weight: 800; color: var(--muted); }
+    .choice-title { font-size: clamp(26px, 4.8vh, 60px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+    .choice-body { font-size: clamp(16px, 2.5vh, 28px); line-height: 1.3; }
+
+    .warmup, .cars, .setup, .sheet-screen {
+      min-height: 100dvh;
+      height: 100dvh;
+      overflow: auto;
+      padding: clamp(12px, 2vh, 28px) clamp(16px, 2.4vw, 36px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.6vh, 20px);
+    }
+    .warmup, .cars, .setup { overflow: hidden; }
+    .cars-main, .setup-grid { flex: 1; min-height: 0; overflow: auto; }
+    .cars .bar, .setup .setup-foot { flex: 0 0 auto; }
+    .warmup-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 440px);
+      gap: clamp(12px, 1.8vh, 22px);
+    }
+    .player { display: flex; flex-direction: column; min-height: 0; gap: clamp(6px, 1vh, 12px); }
+    .now { font-size: clamp(14px, 2.2vh, 22px); font-weight: 800; color: var(--muted); }
+    .player h2 { font-size: clamp(20px, 3.4vh, 36px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .stage {
+      flex: 1;
+      min-height: 0;
+      background: #152033;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--ink);
+    }
+    .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .wifi-box { text-align: center; padding: 28px; max-width: 18em; }
+    .wifi-title { color: #f4f0e8; font-size: 36px; font-weight: 800; }
+    .wifi-note, .wifi-more { color: #f4f0e8; font-size: 30px; margin-top: 12px; font-weight: 700; }
+    .songlist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      overflow: auto;
+    }
+    .songlist button {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-height: clamp(40px, 6.4vh, 72px);
+      background: var(--paper);
+      font-size: clamp(15px, 2.1vh, 20px);
+      padding: 8px 12px;
+    }
+    .songlist button[aria-current="true"] { background: var(--ink); color: var(--paper); }
+    .song-num {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      border: 2px solid currentColor;
+      font-size: 18px;
+    }
+    .bar { display: flex; gap: clamp(10px, 1.4vh, 16px); flex: 0 0 auto; }
+    .bar button { flex: 1; }
+
+    .practice {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+      align-content: stretch;
+      gap: clamp(8px, 1.5vh, 18px);
+      padding: clamp(10px, 1.8vh, 22px) clamp(14px, 2vw, 32px) clamp(12px, 2vh, 24px);
+    }
+    .prompt {
+      font-size: clamp(26px, 6.4vh, 72px);
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      flex: 0 0 auto;
+    }
+    .note {
+      text-align: center;
+      font-size: clamp(15px, 2.8vh, 28px);
+      font-weight: 700;
+      line-height: 1.2;
+      min-height: 1.2em;
+      flex: 0 0 auto;
+    }
+    .practice .bar { max-width: 1100px; margin: 0 auto; width: 100%; }
+    .practice .bar button { min-width: 0; }
+    .practice .board-wrap {
+      height: 100%;
+      width: 100%;
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      container-type: size;
+    }
+    .practice .board {
+      width: min(100cqw, 100cqh);
+      height: min(100cqw, 100cqh);
+      max-width: 100%;
+      max-height: 100%;
+      grid-template-columns: minmax(0, 0.46fr) repeat(11, minmax(0, 1fr)) minmax(0, 0.46fr);
+      grid-template-rows: minmax(0, 0.46fr) repeat(11, minmax(0, 1fr)) minmax(0, 0.46fr);
+    }
+    .practice .lab { font-size: clamp(9px, 1.7vh, 22px); }
+    .practice .cell { font-size: clamp(8px, 2.2vh, 20px); }
+    .practice .stone { width: 72%; height: 72%; }
+
+    .board-wrap { min-height: 0; min-width: 0; display: flex; align-items: center; justify-content: center; }
+    .board {
+      display: grid;
+      grid-template-columns: var(--lab) repeat(11, var(--cell)) var(--lab);
+      grid-template-rows: var(--lab) repeat(11, var(--cell)) var(--lab);
+      background: #fcfcfb;
+      border: 1px solid var(--ink);
+      border-radius: 10px;
+      user-select: none;
+    }
+    .lab {
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: var(--lab-font);
+      line-height: 1;
+    }
+    .cell {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      border-radius: 0;
+      border: 1px solid var(--ink);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .cell:hover, .cell:focus-visible { background: #f4f7fb; }
+    .cell.threat { background: #f8ebc8; }
+    .cell.win-cell, .cell.shown { background: var(--gold); }
+    .stone {
+      width: var(--stone);
+      height: var(--stone);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+    }
+    .stone svg { width: 68%; height: 68%; display: block; }
+    .mini-stone { width: 28px; height: 28px; }
+    .mini-stone svg { width: 70%; height: 70%; }
+    .theme-festive .stone.team-0, .theme-festive .mini-stone.team-0 { background: #c62828; color: #fff8ee; }
+    .theme-festive .stone.team-1, .theme-festive .mini-stone.team-1 { background: #157a45; }
+    .theme-festive .stone.team-1::after, .theme-festive .mini-stone.team-1::after {
+      content: "";
+      width: 54%;
+      height: 54%;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 4px #f4f0e8;
+    }
+    .theme-classic .stone.team-0, .theme-classic .mini-stone.team-0 { background: #141414; }
+    .theme-classic .stone.team-1, .theme-classic .mini-stone.team-1 {
+      background: #fbfbf8;
+      box-shadow: inset 0 0 0 3px #161616;
+    }
+    .theme-classic .stone.team-1::after, .theme-classic .mini-stone.team-1::after {
+      content: "";
+      width: 46%;
+      height: 46%;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 3px #161616;
+    }
+    .stone.last { box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px var(--ink); }
+    .theme-classic .stone.team-1.last {
+      box-shadow: inset 0 0 0 3px #161616, 0 0 0 3px var(--gold), 0 0 0 6px var(--ink);
+    }
+
+    .cars-main {
+      width: min(1180px, 100%);
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.8vh, 20px);
+    }
+    .cars h1 { font-size: clamp(34px, 8vh, 84px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
+    .cars p { font-size: clamp(16px, 3.2vh, 34px); line-height: 1.35; }
+    .cars .emphasis { font-size: clamp(18px, 3.8vh, 42px); font-weight: 800; }
+    .cars .primary { margin-top: clamp(4px, 1vh, 12px); }
+
+    .setup { gap: clamp(10px, 1.6vh, 18px); }
+    .setup-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 16px;
+      min-height: 0;
+    }
+    .panel {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      padding: clamp(12px, 2vh, 24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(8px, 1.4vh, 14px);
+      min-height: 0;
+    }
+    .panel h2 { font-size: clamp(20px, 3.4vh, 32px); font-weight: 800; }
+    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .big-num { font-size: clamp(44px, 10vh, 104px); font-weight: 800; line-height: 0.9; letter-spacing: -0.04em; }
+    .seg { display: flex; flex-direction: column; gap: 10px; }
+    .seg button { width: 100%; text-align: left; background: var(--paper); color: var(--ink); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .hint { font-size: clamp(15px, 2.3vh, 24px); }
+    .setup-foot { display: flex; gap: 12px; }
+    .setup-foot button { flex: 1; }
+
+    .sheet-screen { overflow: hidden; }
+    .cards {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-auto-rows: minmax(64px, 1fr);
+      gap: clamp(8px, 1.3vh, 16px);
+      align-content: start;
+    }
+    .card {
+      background: #fff;
+      border: 3px dashed var(--ink);
+      border-radius: 12px;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      padding: 8px;
+    }
+    .stripe { position: absolute; top: 0; left: 0; right: 0; height: 10px; background: var(--ink); }
+    .theme-festive .card.team-0 .stripe { background: #c62828; }
+    .theme-festive .card.team-1 .stripe { background: #157a45; }
+    .theme-classic .card.team-1 .stripe { height: 0; border-top: 8px solid #161616; background: transparent; }
+    .card-team { font-size: clamp(12px, 1.8vh, 20px); font-weight: 800; letter-spacing: 0.06em; margin-top: 6px; }
+    .card-code { font-size: clamp(26px, 4.6vh, 68px); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
+
+    .game {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: minmax(176px, 280px) minmax(0, 1fr) minmax(210px, 300px);
+      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-areas: "banner banner banner" "alert alert alert" "queue board controls";
+      gap: clamp(6px, 1vh, 12px);
+      padding: clamp(6px, 1vh, 12px);
+    }
+    .banner { grid-area: banner; }
+    .alert { grid-area: alert; }
+    .game .board-wrap { grid-area: board; min-height: 0; min-width: 0; }
+    .queue { grid-area: queue; }
+    .controls { grid-area: controls; }
+    .banner {
+      background: var(--rose);
+      color: #fff8f6;
+      border-radius: 18px;
+      min-height: clamp(52px, 9vh, 88px);
+      padding: 6px 12px 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .banner h1 {
+      font-size: clamp(26px, 3.3vw, 62px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .banner-side { display: flex; align-items: center; gap: 10px; }
+    .timer { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .on-dark {
+      color: var(--paper);
+      border-color: var(--paper);
+      background: transparent;
+      min-height: 64px;
+    }
+    .on-dark:hover { background: rgba(247, 244, 238, 0.12); }
+    .alert {
+      background: var(--gold-soft);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-size: clamp(18px, 2.8vh, 32px);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .queue, .controls {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: clamp(10px, 1.4vh, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.2vh, 14px);
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+    body[data-screen="game"] #app { height: 100dvh; overflow: hidden; }
+    .check { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1; }
+    .check h2 { font-size: clamp(18px, 2.4vh, 26px); font-weight: 800; }
+    .check-hint { font-size: clamp(13px, 1.7vh, 16px); font-weight: 700; color: var(--muted); }
+    .check-teams {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1vh, 12px);
+    }
+    .team-block { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+    .team-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(16px, 2.2vh, 24px);
+      font-weight: 800;
+      background: var(--paper);
+    }
+    .chips {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 4px;
+    }
+    .actions button { min-height: clamp(40px, 6.5vh, 56px); font-size: clamp(16px, 2.2vh, 22px); }
+    .chip {
+      height: auto;
+      min-height: 0;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: clamp(12px, 1.7vh, 18px);
+      font-weight: 800;
+      background: #fff;
+    }
+    .chip.done { background: var(--ink); color: #fff; }
+    .chip.skipped {
+      background: repeating-linear-gradient(-45deg, #fff, #fff 4px, #e4e2dc 4px, #e4e2dc 8px);
+      color: var(--ink);
+    }
+    .chip.now { background: #f6e3b0; box-shadow: inset 0 0 0 3px #b68b3e; color: var(--ink); }
+    .move-form { display: flex; flex-direction: column; gap: clamp(4px, 0.8vh, 8px); }
+    .move-label { font-size: clamp(16px, 2vh, 20px); font-weight: 800; }
+    .hover-readout { font-size: clamp(22px, 3.2vh, 36px); font-weight: 800; min-height: 0; letter-spacing: -0.02em; }
+    .move-row { display: flex; gap: 8px; }
+    .move-row input {
+      flex: 1;
+      min-width: 0;
+      min-height: clamp(44px, 7vh, 64px);
+      font-size: clamp(22px, 3vh, 32px);
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 4px 10px;
+      background: #fff;
+    }
+    .move-row button { min-width: 92px; }
+    .message { min-height: 0; font-size: clamp(15px, 2vh, 20px); font-weight: 800; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1vh, 10px); }
+    .actions .wide { grid-column: 1 / -1; }
+    .confirm-box { display: flex; flex-direction: column; gap: 8px; }
+    .confirm-box p { font-size: 22px; font-weight: 800; }
+
+    .win {
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(380px, 0.85fr) minmax(460px, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding: 24px 28px;
+    }
+    .win-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .vroom { font-size: 132px; line-height: 0.88; font-weight: 800; letter-spacing: -0.045em; }
+    .calm-win { font-size: 88px; line-height: 0.95; font-weight: 800; letter-spacing: -0.035em; color: var(--rose); }
+    .win-sub { font-size: 56px; font-weight: 800; }
+    .win-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .wordmark { margin-top: 22px; font-size: 18px; font-weight: 700; letter-spacing: 0.08em; }
+    .win .board-wrap {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 12px;
+      height: min(880px, calc(100dvh - 48px));
+    }
+    body[data-screen="win"].snow-on { background-color: #143528; background-image: none; color: #f7f3ea; }
+    body[data-screen="win"].snow-on .board,
+    body[data-screen="win"].snow-on .lab,
+    body[data-screen="win"].snow-on .cell { color: var(--ink); }
+    body[data-screen="win"].snow-on .wordmark { color: var(--gold); }
+    body[data-screen="win"].snow-on .vroom,
+    body[data-screen="win"].snow-on .win-sub { color: #f7f3ea; }
+    body[data-screen="win"].snow-on button.secondary { color: #f7f3ea; border-color: var(--gold); background: transparent; }
+    body[data-screen="win"].snow-on button.secondary:hover { background: rgba(228, 201, 138, 0.12); }
+    body[data-screen="win"].snow-on button.primary { background: var(--rose); color: #fff8f6; border-color: var(--rose); }
+    body[data-screen="win"].snow-on button.primary:hover { background: #74283c; }
+
+    body.theme-festive button.primary,
+    body.theme-festive button.primary:hover,
+    body.theme-festive button[aria-pressed="true"] {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #f7f3ea;
+    }
+    body.theme-festive button.primary:hover { background: #143528; }
+    body.theme-festive .banner { background: var(--pine); color: #f7f3ea; }
+    body.theme-festive .on-dark { color: #f7f3ea; border-color: var(--gold); }
+    body.theme-festive .alert { background: var(--gold-soft); border-color: var(--pine); color: var(--ink); }
+    body.theme-festive .chip.now { background: #f6e3b0; box-shadow: inset 0 0 0 3px #b68b3e; color: var(--ink); }
+    body.theme-festive #choice-christmas { border-color: var(--rose); }
+    #choice-christmas { border-color: var(--rose); }
+    #choice-christmas .kicker { color: var(--pine); }
+
+    body.snow-on {
+      background-image:
+        radial-gradient(circle at 18px 24px, rgba(28, 44, 74, 0.22) 0 1.6px, transparent 2.2px),
+        radial-gradient(circle at 90px 120px, rgba(28, 44, 74, 0.16) 0 1.3px, transparent 2px);
+      background-size: 210px 250px, 260px 310px;
+      animation: snowfall 18s linear infinite;
+    }
+    @keyframes snowfall {
+      from { background-position: 0 0, 0 0, 0 0; }
+      to { background-position: 24px 250px, -18px 310px, 12px 230px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.snow-on { animation: none; }
+    }
+    @media (max-width: 1100px) {
+      .win { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .choices, .setup-grid, .warmup-grid { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      body.snow-on { animation: none !important; background-image: none !important; }
+      .sheet-screen { display: block; padding: 0; min-height: 0; height: auto; overflow: visible; }
+      .cards { grid-template-columns: 1fr 1fr; gap: 6mm; }
+      .card { break-inside: avoid; page-break-inside: avoid; min-height: 42mm; height: 42mm; border-radius: 0; }
+      .card-code { font-size: 36pt; }
+      .card-team { font-size: 14pt; }
+    }
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript><p style="padding:24px;font-size:32px;">This game needs JavaScript in the browser.</p></noscript>
+
+  <script id="fir-pure">
+  (function () {
+    var SIZE = 11;
+    var COLS = "ABCDEFGHIJK";
+    var DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+    function emptyBoard() {
+      var board = [];
+      for (var r = 0; r < SIZE; r++) {
+        var row = [];
+        for (var c = 0; c < SIZE; c++) row.push(null);
+        board.push(row);
+      }
+      return board;
+    }
+
+    function inBounds(r, c) {
+      return r >= 0 && c >= 0 && r < SIZE && c < SIZE;
+    }
+
+    function parseMove(text) {
+      if (typeof text !== "string") return null;
+      var match = text.trim().match(/^([A-Ka-k])\s*(1[01]|[1-9])$/);
+      if (!match) return null;
+      var c = COLS.indexOf(match[1].toUpperCase());
+      var r = Number(match[2]) - 1;
+      if (!inBounds(r, c)) return null;
+      return { r: r, c: c };
+    }
+
+    function squareName(r, c) {
+      if (!inBounds(r, c)) return "";
+      return COLS.charAt(c) + String(r + 1);
+    }
+
+    function runs(board) {
+      var found = [];
+      for (var r = 0; r < SIZE; r++) {
+        for (var c = 0; c < SIZE; c++) {
+          var team = board[r][c];
+          if (team == null) continue;
+          for (var d = 0; d < DIRS.length; d++) {
+            var dr = DIRS[d][0];
+            var dc = DIRS[d][1];
+            var pr = r - dr;
+            var pc = c - dc;
+            if (inBounds(pr, pc) && board[pr][pc] === team) continue;
+            var cells = [];
+            var rr = r;
+            var cc = c;
+            while (inBounds(rr, cc) && board[rr][cc] === team) {
+              cells.push([rr, cc]);
+              rr += dr;
+              cc += dc;
+            }
+            var beforeOpen = inBounds(pr, pc) && board[pr][pc] == null;
+            var afterOpen = inBounds(rr, cc) && board[rr][cc] == null;
+            found.push({
+              team: team,
+              length: cells.length,
+              cells: cells,
+              openEnds: (beforeOpen ? 1 : 0) + (afterOpen ? 1 : 0)
+            });
+          }
+        }
+      }
+      return found;
+    }
+
+    function winner(board) {
+      var team = null;
+      var cells = [];
+      var list = runs(board);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].length < 5) continue;
+        if (team == null) team = list[i].team;
+        if (list[i].team !== team) continue;
+        for (var k = 0; k < list[i].cells.length; k++) cells.push(list[i].cells[k]);
+      }
+      if (team == null) return null;
+      return { team: team, cells: cells };
+    }
+
+    function openFours(board) {
+      var out = [];
+      var list = runs(board);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].length === 4 && list[i].openEnds >= 1) out.push(list[i]);
+      }
+      return out;
+    }
+
+    function queuePlayer(index, size) {
+      if (!isFinite(index) || index < 0 || !isFinite(size) || size < 1) return null;
+      index = Math.floor(index);
+      size = Math.floor(size);
+      return { team: index % 2, number: (Math.floor(index / 2) % size) + 1 };
+    }
+
+    globalThis.FIR = {
+      SIZE: SIZE,
+      COLS: COLS,
+      emptyBoard: emptyBoard,
+      inBounds: inBounds,
+      parseMove: parseMove,
+      squareName: squareName,
+      runs: runs,
+      winner: winner,
+      openFours: openFours,
+      queuePlayer: queuePlayer
+    };
+  })();
+  </script>
+
+  <script>
+  (function () {
+    var FIR = globalThis.FIR;
+    var STORE_KEY = "intergen.gamesPlayed";
+    var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 1.7l2.85 6.35 6.9.55-5.2 4.5 1.6 6.75L12 16.9 5.85 19.85l1.6-6.75-5.2-4.5 6.9-.55z"/></svg>';
+    var SONGS = [
+      { id: "S-s5u9lqTww", title: "Last Christmas chair dance, teach and demo" },
+      { id: "uFR13Pml2N8", title: "Rockin' Around the Christmas Tree" },
+      { id: "lMo23OQzGOg", title: "Feliz Navidad" },
+      { id: "q8dHcUd0RFs", title: "You're The One That I Want" },
+      { id: "LXdBzOYKp1Y", title: "All I Want for Christmas Is You" },
+      { id: "fApee9FyoUk", title: "Oh Santa" },
+      { id: "uCgPtfNF8i8", title: "Mamma Mia" },
+      { id: "HEhfEyAgPv0", title: "Jingle Bells chair yoga cool-down" }
+    ];
+    var PRACTICE = ["C4", "F8", "A1", "K11", "G6", "B9", "J3", "D11"];
+    var THEMES = {
+      festive: {
+        teams: [
+          { name: "Red", short: "R", stone: "star" },
+          { name: "Green", short: "G", stone: "ring" }
+        ]
+      },
+      classic: {
+        teams: [
+          { name: "Black", short: "B", stone: "fill" },
+          { name: "White", short: "W", stone: "ring" }
+        ]
+      }
+    };
+
+    function readCount() {
+      try {
+        var raw = localStorage.getItem(STORE_KEY);
+        if (raw == null || !/^\d+$/.test(raw)) return 0;
+        var n = Number(raw);
+        return Number.isSafeInteger(n) ? n : 0;
+      } catch (err) {
+        return 0;
+      }
+    }
+
+    function writeCount(n) {
+      try {
+        localStorage.setItem(STORE_KEY, String(n));
+      } catch (err) {}
+    }
+
+    function blankSession(extra) {
+      return {
+        theme: extra.theme,
+        teamSize: extra.teamSize,
+        sessionMinutes: extra.sessionMinutes,
+        sessionEndsAt: null,
+        timeNoted: false,
+        queueIndex: 0,
+        turns: [],
+        snow: true
+      };
+    }
+
+    var sessions = {
+      christmas: blankSession({ theme: "festive", teamSize: 30, sessionMinutes: null }),
+      regular: blankSession({ theme: "classic", teamSize: 10, sessionMinutes: 20 })
+    };
+
+    var ui = {
+      screen: "start",
+      mode: null,
+      song: 0,
+      practiceIndex: 0,
+      practiceShown: false,
+      practiceNote: "No scoring. Find the square together.",
+      gamesPlayed: readCount(),
+      confirm: null,
+      hover: ""
+    };
+
+    function blankMatch() {
+      return { board: FIR.emptyBoard(), history: [], over: null, counted: false, message: "" };
+    }
+
+    var match = blankMatch();
+
+    function sess() { return sessions[ui.mode]; }
+
+    function themeName() {
+      if (ui.screen === "setup" || ui.screen === "sheet") return sessions.regular.theme;
+      if (ui.mode && sess()) return sess().theme;
+      return "classic";
+    }
+
+    function theme() { return THEMES[themeName()]; }
+
+    function teamName(index) { return theme().teams[index].name; }
+
+    function applyChrome() {
+      var name = themeName();
+      document.body.classList.toggle("theme-festive", name === "festive");
+      document.body.classList.toggle("theme-classic", name !== "festive");
+      var snow = false;
+      if (ui.screen === "win" && ui.mode === "christmas") snow = true;
+      else if (ui.screen === "cars") snow = true;
+      else if (ui.screen === "game" && name === "festive" && sess().snow) snow = true;
+      document.body.classList.toggle("snow-on", snow);
+      document.body.dataset.screen = ui.screen;
+    }
+
+    function el(tag, attrs) {
+      var node = document.createElement(tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (key) {
+          var value = attrs[key];
+          if (value == null || value === false) return;
+          if (key === "class") node.className = value;
+          else if (key === "text") node.textContent = value;
+          else if (key === "html") node.innerHTML = value;
+          else node.setAttribute(key, value === true ? "" : String(value));
+        });
+      }
+      for (var i = 2; i < arguments.length; i++) {
+        var child = arguments[i];
+        if (child == null) continue;
+        node.append(child.nodeType ? child : document.createTextNode(String(child)));
+      }
+      return node;
+    }
+
+    function fullLabel() {
+      return document.fullscreenElement ? "Exit full screen" : "Full screen";
+    }
+
+    function toggleFull() {
+      if (!document.fullscreenElement) {
+        var req = document.documentElement.requestFullscreen;
+        if (req) req.call(document.documentElement).catch(function () {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    function fullButton(className) {
+      var button = el("button", { class: className || "ghost", type: "button", id: "full", text: fullLabel() });
+      button.addEventListener("click", toggleFull);
+      return button;
+    }
+
+    function homeButton() {
+      var button = el("button", { class: "ghost", type: "button", id: "home", text: "Home" });
+      button.addEventListener("click", function () { showScreen("start"); });
+      return button;
+    }
+
+    function makeStone(teamIndex, mini) {
+      var spec = theme().teams[teamIndex];
+      var stone = el("span", { class: "stone team-" + teamIndex + " stone-" + spec.stone + (mini ? " mini-stone" : "") });
+      if (spec.stone === "star") stone.innerHTML = STAR_SVG;
+      return stone;
+    }
+
+    function buildBoard(interactive) {
+      var board = el("div", { class: "board", role: "group", "aria-label": "Board. Columns A to K, rows 1 to 11." });
+      for (var r = -1; r <= 11; r++) {
+        for (var c = -1; c <= 11; c++) {
+          var edgeRow = r === -1 || r === 11;
+          var edgeCol = c === -1 || c === 11;
+          if (edgeRow && edgeCol) {
+            board.append(el("span", { class: "lab corner" }));
+          } else if (edgeRow) {
+            board.append(el("span", { class: "lab", text: FIR.COLS.charAt(c) }));
+          } else if (edgeCol) {
+            board.append(el("span", { class: "lab", text: String(r + 1) }));
+          } else {
+            var name = FIR.squareName(r, c);
+            var button = el("button", {
+              class: "cell",
+              type: "button",
+              "data-r": String(r),
+              "data-c": String(c),
+              "data-square": name,
+              "aria-label": name
+            });
+            if (interactive) {
+              (function (rr, cc, btn) {
+              btn.addEventListener("click", function () { onCell(rr, cc); });
+              btn.addEventListener("pointerenter", function () { setHover(FIR.squareName(rr, cc)); });
+              btn.addEventListener("pointerleave", function () { setHover(""); });
+              })(r, c, button);
+            }
+            board.append(button);
+          }
+        }
+      }
+      return board;
+    }
+
+    function setHover(name) {
+      ui.hover = name || "";
+      var node = document.getElementById("hover-readout");
+      if (node) node.textContent = ui.hover;
+    }
+
+    function fitBoard() {
+      var wrap = document.querySelector(".board-wrap");
+      var board = document.querySelector(".board");
+      if (!wrap || !board) return;
+      var rect = wrap.getBoundingClientRect();
+      if (wrap.closest(".practice")) return;
+      if (rect.width < 80 || rect.height < 80) return;
+      var cell = Math.floor(Math.min(rect.width, rect.height) / 12.15);
+      cell = Math.max(28, Math.min(168, cell));
+      var lab = Math.max(18, Math.round(cell * 0.5));
+      board.style.setProperty("--cell", cell + "px");
+      board.style.setProperty("--lab", lab + "px");
+      board.style.setProperty("--stone", Math.floor(cell * 0.74) + "px");
+      board.style.setProperty("--lab-font", Math.max(14, Math.floor(lab * 0.56)) + "px");
+    }
+
+    function showScreen(name) {
+      ui.screen = name;
+      ui.confirm = null;
+      applyChrome();
+      var app = document.getElementById("app");
+      app.replaceChildren();
+      if (name === "start") renderStart(app);
+      else if (name === "warmup") renderWarmup(app);
+      else if (name === "practice") renderPractice(app);
+      else if (name === "cars") renderCars(app);
+      else if (name === "setup") renderSetup(app);
+      else if (name === "sheet") renderSheet(app);
+      else if (name === "game") renderGame(app);
+      else if (name === "win") renderWin(app);
+      requestAnimationFrame(function () { fitBoard(); });
+    }
+
+    function renderStart(root) {
+      var main = el("div", { class: "start-main" });
+      main.append(el("h1", { text: "Choose how to play" }));
+      main.append(el("p", { class: "lede", text: "A shared board for the living room television." }));
+      main.append(el("p", { class: "count", id: "games-played", text: "Games played: " + ui.gamesPlayed }));
+      var choices = el("div", { class: "choices" });
+      var xmas = el("button", { class: "choice", type: "button", id: "choice-christmas" });
+      xmas.append(el("span", { class: "kicker", text: "31 December" }));
+      xmas.append(el("span", { class: "choice-title", text: "Christmas Commons" }));
+      xmas.append(el("span", { class: "choice-body", text: "Warm-up songs, a short practice, then Red and Green." }));
+      xmas.addEventListener("click", openChristmas);
+      var regular = el("button", { class: "choice", type: "button", id: "choice-regular" });
+      regular.append(el("span", { class: "kicker", text: "Ordinary days" }));
+      regular.append(el("span", { class: "choice-title", text: "Regular play" }));
+      regular.append(el("span", { class: "choice-body", text: "Choose the teams, then play a calm game." }));
+      regular.addEventListener("click", function () {
+        ui.mode = "regular";
+        showScreen("setup");
+      });
+      choices.append(xmas, regular);
+      main.append(choices);
+      var screen = el("main", { class: "start" });
+      var bar = el("header", { class: "topbar" });
+      bar.append(el("span"), fullButton("ghost"));
+      screen.append(bar, main);
+      root.append(screen);
+    }
+
+    function openChristmas() {
+      ui.mode = "christmas";
+      ui.song = 0;
+      ui.practiceIndex = 0;
+      ui.practiceShown = false;
+      ui.practiceNote = "No scoring. Find the square together.";
+      showScreen("warmup");
+    }
+
+    function onlineNow() { return navigator.onLine !== false; }
+
+    function canPlayVideo() {
+      // YouTube refuses a player that has no web address, which is what a
+      // double clicked file looks like. The song list still works.
+      if (!onlineNow()) return false;
+      if (location.protocol === "file:") return false;
+      return true;
+    }
+
+    function renderWarmup(root) {
+      var song = SONGS[ui.song];
+      var screen = el("main", { class: "warmup" });
+      var bar = el("header", { class: "topbar" });
+      bar.append(homeButton(), el("h1", { text: "Warm-up" }), fullButton("ghost"));
+      var grid = el("div", { class: "warmup-grid" });
+      var player = el("section", { class: "player" });
+      player.append(el("p", { class: "now", text: "Song " + (ui.song + 1) + " of " + SONGS.length }));
+      player.append(el("h2", { id: "song-title", text: song.title }));
+      var stage = el("div", { class: "stage", id: "stage" });
+      if (canPlayVideo()) {
+        var frame = el("iframe", {
+          title: song.title,
+          src: "https://www.youtube-nocookie.com/embed/" + song.id + "?rel=0",
+          allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen",
+          referrerpolicy: "strict-origin-when-cross-origin"
+        });
+        frame.allowFullscreen = true;
+        stage.append(frame);
+      } else {
+        var box = el("div", { class: "wifi-box" });
+        box.append(el("p", { class: "wifi-title", text: song.title }));
+        box.append(el("p", { class: "wifi-note", text: "This song needs Wi-Fi." }));
+        if (location.protocol === "file:" && onlineNow()) {
+          box.append(el("p", { class: "wifi-more", text: "Open this page from its web address to play the video." }));
+        }
+        stage.append(box);
+      }
+      player.append(stage);
+      var list = el("ol", { class: "songlist", id: "songlist" });
+      SONGS.forEach(function (item, index) {
+        var li = el("li");
+        var button = el("button", { type: "button" });
+        if (index === ui.song) button.setAttribute("aria-current", "true");
+        button.append(el("span", { class: "song-num", text: String(index + 1) }));
+        button.append(el("span", { text: item.title }));
+        button.addEventListener("click", function () {
+          ui.song = index;
+          showScreen("warmup");
+        });
+        li.append(button);
+        list.append(li);
+      });
+      grid.append(player, list);
+      var foot = el("footer", { class: "bar" });
+      var next = el("button", { class: "primary xl", type: "button", id: "next-song", text: "Next song" });
+      next.addEventListener("click", function () {
+        ui.song = (ui.song + 1) % SONGS.length;
+        showScreen("warmup");
+        var again = document.getElementById("next-song");
+        if (again) again.focus();
+      });
+      var practice = el("button", { class: "xl", type: "button", id: "start-practice", text: "Start practice" });
+      practice.addEventListener("click", function () {
+        ui.practiceIndex = 0;
+        ui.practiceShown = false;
+        ui.practiceNote = "No scoring. Find the square together.";
+        showScreen("practice");
+      });
+      foot.append(next, practice);
+      screen.append(bar, grid, foot);
+      root.append(screen);
+    }
+
+    function currentPractice() { return FIR.parseMove(PRACTICE[ui.practiceIndex]); }
+
+    function renderPractice(root) {
+      var screen = el("main", { class: "practice" });
+      var bar = el("header", { class: "topbar" });
+      bar.append(homeButton(), el("h1", { text: "Practice" }), fullButton("ghost"));
+      screen.append(bar);
+      screen.append(el("p", { class: "prompt", id: "prompt", text: "Point to " + PRACTICE[ui.practiceIndex] + "!" }));
+      screen.append(el("p", { class: "note", id: "note", text: ui.practiceNote }));
+      var wrap = el("div", { class: "board-wrap" });
+      wrap.append(buildBoard(true));
+      screen.append(wrap);
+      var foot = el("footer", { class: "bar" });
+      var action = el("button", { class: "xl", type: "button", id: "practice-action", text: practiceActionLabel() });
+      action.addEventListener("click", onPracticeAction);
+      var cars = el("button", { class: "primary xl", type: "button", id: "pick-car", text: "Pick your car" });
+      cars.addEventListener("click", function () { showScreen("cars"); });
+      foot.append(action, cars);
+      screen.append(foot);
+      root.append(screen);
+      paintPractice();
+    }
+
+    function practiceActionLabel() {
+      if (!ui.practiceShown) return "Show the square";
+      return "Next square";
+    }
+
+    function paintPractice() {
+      var target = currentPractice();
+      var prompt = document.getElementById("prompt");
+      var note = document.getElementById("note");
+      var action = document.getElementById("practice-action");
+      if (prompt) prompt.textContent = "Point to " + PRACTICE[ui.practiceIndex] + "!";
+      if (note) note.textContent = ui.practiceNote;
+      if (action) action.textContent = practiceActionLabel();
+      document.querySelectorAll(".cell").forEach(function (button) {
+        var r = Number(button.dataset.r);
+        var c = Number(button.dataset.c);
+        var show = ui.practiceShown && target && r === target.r && c === target.c;
+        button.classList.toggle("shown", show);
+        button.replaceChildren();
+        if (show) button.append(el("span", { text: PRACTICE[ui.practiceIndex] }));
+      });
+    }
+
+    function onPracticeAction() {
+      if (!ui.practiceShown) {
+        ui.practiceShown = true;
+        ui.practiceNote = "Here it is.";
+        paintPractice();
+        return;
+      }
+      if (ui.practiceIndex >= PRACTICE.length - 1) {
+        showScreen("cars");
+        return;
+      }
+      ui.practiceIndex += 1;
+      ui.practiceShown = false;
+      ui.practiceNote = "No scoring. Find the square together.";
+      paintPractice();
+      fitBoard();
+    }
+
+    function renderCars(root) {
+      var screen = el("main", { class: "cars" });
+      var bar = el("header", { class: "topbar" });
+      bar.append(homeButton(), fullButton("ghost"));
+      var main = el("div", { class: "cars-main" });
+      main.append(el("h1", { text: "Pick your car!" }));
+      main.append(el("p", { text: "Each person takes one Hot Wheels car." }));
+      main.append(el("p", { class: "emphasis", text: "The sticker shows a team and a number, from R1 to R30 or G1 to G30." }));
+      main.append(el("p", { text: "R is Red. G is Green. When your number is called, you place the stone." }));
+      main.append(el("p", { text: "Red stones have a star. Green stones have a circle, so they are easy to tell apart." }));
+      main.append(el("p", { text: "Numbers go in order, and they carry on to the next game." }));
+      var start = el("button", { class: "primary xl", type: "button", id: "start-game", text: "Start the game" });
+      start.addEventListener("click", function () {
+        ui.mode = "christmas";
+        match = blankMatch();
+        ui.hover = "";
+        showScreen("game");
+      });
+      var foot = el("footer", { class: "bar" });
+      foot.append(start);
+      screen.append(bar, main, foot);
+      root.append(screen);
+    }
+
+    function shapeHint() {
+      var s = sessions.regular;
+      if (s.theme === "festive") return "Red stones have a star. Green stones have a circle.";
+      return "Black stones are solid. White stones are a ring.";
+    }
+
+    function renderSetup(root) {
+      var s = sessions.regular;
+      var screen = el("main", { class: "setup" });
+      var bar = el("header", { class: "topbar" });
+      bar.append(homeButton(), el("h1", { text: "Regular play" }), fullButton("ghost"));
+      var grid = el("div", { class: "setup-grid" });
+
+      var sizePanel = el("section", { class: "panel" });
+      sizePanel.append(el("h2", { text: "How many a side?" }));
+      var stepper = el("div", { class: "stepper" });
+      var fewer = el("button", { type: "button", id: "fewer", text: "Fewer" });
+      fewer.disabled = s.teamSize <= 4;
+      fewer.addEventListener("click", function () { setTeamSize(s.teamSize - 1); });
+      var more = el("button", { type: "button", id: "more", text: "More" });
+      more.disabled = s.teamSize >= 30;
+      more.addEventListener("click", function () { setTeamSize(s.teamSize + 1); });
+      stepper.append(fewer, el("span", { class: "big-num", id: "size-value", text: String(s.teamSize) }), more);
+      sizePanel.append(stepper);
+      sizePanel.append(el("p", { class: "hint", text: "From 4 to 30 a side." }));
+
+      var timePanel = el("section", { class: "panel" });
+      timePanel.append(el("h2", { text: "Session length" }));
+      var times = el("div", { class: "seg" });
+      [20, 60].forEach(function (minutes) {
+        var button = el("button", {
+          type: "button",
+          id: "minutes-" + minutes,
+          text: minutes + " minutes",
+          "aria-pressed": s.sessionMinutes === minutes ? "true" : "false"
+        });
+        button.addEventListener("click", function () {
+          sessions.regular.sessionMinutes = minutes;
+          showScreen("setup");
+        });
+        times.append(button);
+      });
+      timePanel.append(times);
+
+      var colourPanel = el("section", { class: "panel" });
+      colourPanel.append(el("h2", { text: "Colours" }));
+      var colours = el("div", { class: "seg" });
+      [
+        { id: "classic", label: "Black and White" },
+        { id: "festive", label: "Red and Green" }
+      ].forEach(function (item) {
+        var button = el("button", {
+          type: "button",
+          id: "theme-" + item.id,
+          text: item.label,
+          "aria-pressed": s.theme === item.id ? "true" : "false"
+        });
+        button.addEventListener("click", function () { setTheme(item.id); });
+        colours.append(button);
+      });
+      colourPanel.append(colours);
+      colourPanel.append(el("p", { class: "hint", id: "shape-hint", text: shapeHint() }));
+
+      grid.append(sizePanel, timePanel, colourPanel);
+      var foot = el("footer", { class: "setup-foot" });
+      foot.append(el("p", { class: "hint", text: "Teams take one turn each, in number order. New game keeps your place in that order." }));
+      var buttons = el("div", { class: "setup-foot" });
+      var print = el("button", { class: "xl", type: "button", id: "print-sheet", text: "Print number sheet" });
+      print.addEventListener("click", function () { showScreen("sheet"); });
+      var start = el("button", { class: "primary xl", type: "button", id: "start-regular", text: "Start" });
+      start.addEventListener("click", function () {
+        ui.mode = "regular";
+        var session = sessions.regular;
+        session.sessionEndsAt = Date.now() + session.sessionMinutes * 60000;
+        session.timeNoted = false;
+        match = blankMatch();
+        ui.hover = "";
+        showScreen("game");
+      });
+      buttons.append(print, start);
+      screen.append(bar, grid, foot, buttons);
+      root.append(screen);
+    }
+
+    function setTeamSize(n) {
+      n = Math.max(4, Math.min(30, n));
+      var s = sessions.regular;
+      if (n === s.teamSize) return;
+      s.teamSize = n;
+      s.queueIndex = 0;
+      s.turns = [];
+      s.sessionEndsAt = null;
+      showScreen("setup");
+    }
+
+    function setTheme(name) {
+      var s = sessions.regular;
+      if (s.theme === name) return;
+      s.theme = name;
+      s.queueIndex = 0;
+      s.turns = [];
+      s.sessionEndsAt = null;
+      showScreen("setup");
+    }
+
+    function renderSheet(root) {
+      var s = sessions.regular;
+      var teams = THEMES[s.theme].teams;
+      var screen = el("main", { class: "sheet-screen" });
+      var bar = el("header", { class: "topbar no-print" });
+      var back = el("button", { class: "ghost", type: "button", id: "back-setup", text: "Back" });
+      back.addEventListener("click", function () { showScreen("setup"); });
+      var print = el("button", { class: "primary", type: "button", id: "do-print", text: "Print" });
+      print.addEventListener("click", function () { window.print(); });
+      bar.append(back, el("h1", { text: "Number cards" }), print);
+      screen.append(bar);
+      screen.append(el("p", { class: "hint no-print", text: "Cut along the dashed lines. One card for each player." }));
+      var cards = el("div", { class: "cards", id: "cards" });
+      for (var t = 0; t < 2; t++) {
+        for (var n = 1; n <= s.teamSize; n++) {
+          var card = el("article", { class: "card team-" + t });
+          card.append(el("span", { class: "stripe" }));
+          card.append(el("p", { class: "card-team", text: teams[t].name }));
+          card.append(el("p", { class: "card-code", text: teams[t].short + n }));
+          cards.append(card);
+        }
+      }
+      screen.append(cards);
+      root.append(screen);
+    }
+
+    function renderGame(root) {
+      var screen = el("main", { class: "game" });
+      var banner = el("header", { class: "banner" });
+      banner.append(el("h1", { id: "banner-text", role: "status", "aria-live": "polite", text: "" }));
+      var sideHead = el("div", { class: "banner-side" });
+      sideHead.append(el("p", { class: "timer", id: "timer" }));
+      sideHead.append(fullButton("on-dark"));
+      banner.append(sideHead);
+      var alert = el("p", { class: "alert", id: "alert", role: "status" });
+      alert.hidden = true;
+      var wrap = el("div", { class: "board-wrap" });
+      wrap.append(buildBoard(true));
+      var queue = el("aside", { class: "queue" });
+      var check = el("section", { class: "check", "aria-label": "Who has had a turn" });
+      check.append(el("h2", { text: "Had a turn" }));
+      check.append(el("p", { class: "check-hint", text: "Filled numbers have played. The gold number is next." }));
+      check.append(el("div", { class: "check-teams", id: "check-scroll" }));
+      queue.append(check);
+      var controls = el("aside", { class: "controls" });
+      var form = el("form", { class: "move-form", id: "move-form" });
+      form.append(el("p", { class: "hover-readout", id: "hover-readout", "aria-live": "polite" }));
+      form.append(el("label", { class: "move-label", for: "move", text: "Type a square" }));
+      var row = el("div", { class: "move-row" });
+      var input = el("input", { id: "move", name: "move", autocomplete: "off", spellcheck: "false", placeholder: "C4", "aria-label": "Type a square such as C4" });
+      row.append(input, el("button", { type: "submit", text: "Place" }));
+      form.append(row);
+      form.addEventListener("submit", onSubmitMove);
+      controls.append(form, el("p", { class: "message", id: "message", role: "status" }), el("div", { id: "actions" }));
+      screen.append(banner, alert, queue, wrap, controls);
+      root.append(screen);
+      refreshGame();
+      input.focus();
+    }
+
+    function currentPlayer() {
+      var s = sess();
+      return FIR.queuePlayer(s.queueIndex, s.teamSize);
+    }
+
+    function timerText() {
+      var s = sess();
+      if (!s || !s.sessionEndsAt) return "";
+      var left = s.sessionEndsAt - Date.now();
+      if (left <= 0) return "Time is up";
+      var total = Math.ceil(left / 1000);
+      var minutes = Math.floor(total / 60);
+      var seconds = total % 60;
+      return "Time left " + minutes + ":" + String(seconds).padStart(2, "0");
+    }
+
+    function alertText() {
+      if (match.over) return "";
+      var found = FIR.openFours(match.board);
+      var seen = [];
+      found.forEach(function (run) {
+        if (seen.indexOf(run.team) === -1) seen.push(run.team);
+      });
+      return seen.map(function (team) {
+        var other = team === 0 ? 1 : 0;
+        return teamName(team) + " has four in a row! " + teamName(other) + ", can you block?";
+      }).join(" ");
+    }
+
+    function playedKind(teamIndex, number) {
+      var s = sess();
+      var span = s.teamSize * 2;
+      var cycle = Math.floor(s.queueIndex / span);
+      var kind = null;
+      for (var i = 0; i < s.turns.length; i++) {
+        var turn = s.turns[i];
+        if (turn.team === teamIndex && turn.number === number && Math.floor(turn.q / span) === cycle) kind = turn.kind;
+      }
+      return kind;
+    }
+
+    function refreshGame() {
+      if (ui.screen !== "game") return;
+      applyChrome();
+      var player = currentPlayer();
+      var banner = document.getElementById("banner-text");
+      if (banner) banner.textContent = teamName(player.team) + " " + player.number + ", your move!";
+      var timer = document.getElementById("timer");
+      if (timer) {
+        var text = timerText();
+        timer.hidden = !text;
+        timer.textContent = text;
+        var s = sess();
+        if (text === "Time is up" && s && !s.timeNoted) {
+          s.timeNoted = true;
+          if (!match.message) match.message = "Time is up. Finish the game if you wish.";
+        }
+      }
+      var alert = document.getElementById("alert");
+      if (alert) {
+        var message = alertText();
+        alert.hidden = !message;
+        alert.textContent = message;
+      }
+      var status = document.getElementById("message");
+      if (status) status.textContent = match.message || "";
+      var hover = document.getElementById("hover-readout");
+      if (hover) hover.textContent = ui.hover || "";
+      paintMatchCells(true);
+      paintChecklist();
+      paintActions();
+      var full = document.getElementById("full");
+      if (full) full.textContent = fullLabel();
+      requestAnimationFrame(fitBoard);
+    }
+
+    function paintMatchCells(interactive) {
+      var winSet = {};
+      if (match.over) {
+        match.over.cells.forEach(function (cell) { winSet[cell[0] + "," + cell[1]] = true; });
+      }
+      var threat = {};
+      if (!match.over) {
+        FIR.openFours(match.board).forEach(function (run) {
+          run.cells.forEach(function (cell) { threat[cell[0] + "," + cell[1]] = true; });
+        });
+      }
+      var last = null;
+      for (var i = match.history.length - 1; i >= 0; i--) {
+        if (match.history[i].type === "play") { last = match.history[i]; break; }
+      }
+      document.querySelectorAll(".cell").forEach(function (button) {
+        var r = Number(button.dataset.r);
+        var c = Number(button.dataset.c);
+        var team = match.board[r][c];
+        button.classList.toggle("threat", !!threat[r + "," + c]);
+        button.classList.toggle("win-cell", !!winSet[r + "," + c]);
+        button.replaceChildren();
+        if (team == null) {
+          button.setAttribute("aria-label", FIR.squareName(r, c));
+        } else {
+          var stone = makeStone(team, false);
+          if (last && last.r === r && last.c === c) stone.classList.add("last");
+          button.append(stone);
+          button.setAttribute("aria-label", FIR.squareName(r, c) + ", " + teamName(team));
+        }
+      });
+    }
+
+    function paintChecklist() {
+      var scroll = document.getElementById("check-scroll");
+      if (!scroll) return;
+      scroll.replaceChildren();
+      var s = sess();
+      var player = currentPlayer();
+      for (var t = 0; t < 2; t++) {
+        var block = el("div", { class: "team-block" });
+        var head = el("div", { class: "team-head" });
+        head.append(makeStone(t, true), el("span", { text: teamName(t) }));
+        var chips = el("div", { class: "chips" });
+        for (var n = 1; n <= s.teamSize; n++) {
+          var kind = playedKind(t, n);
+          var now = player.team === t && player.number === n;
+          var chip = el("span", { class: "chip", text: String(n) });
+          if (kind === "play") chip.classList.add("done");
+          if (kind === "skip") chip.classList.add("skipped");
+          if (now) chip.classList.add("now");
+          var label = teamName(t) + " " + n;
+          if (now) label += ", next";
+          else if (kind === "play") label += ", has played";
+          else if (kind === "skip") label += ", skipped";
+          chip.setAttribute("aria-label", label);
+          chips.append(chip);
+        }
+        block.append(head, chips);
+        scroll.append(block);
+      }
+    }
+
+    function paintActions() {
+      var box = document.getElementById("actions");
+      if (!box) return;
+      box.replaceChildren();
+      if (ui.confirm === "new") {
+        var confirmNew = el("div", { class: "confirm-box" });
+        confirmNew.append(el("p", { text: "Start a new board? Numbers stay in order." }));
+        var yesNew = el("button", { class: "primary", type: "button", text: "Yes, new game" });
+        yesNew.addEventListener("click", function () {
+          match = blankMatch();
+          ui.confirm = null;
+          ui.hover = "";
+          refreshGame();
+        });
+        var noNew = el("button", { type: "button", text: "Not now" });
+        noNew.addEventListener("click", function () { ui.confirm = null; refreshGame(); });
+        confirmNew.append(yesNew, noNew);
+        box.append(confirmNew);
+        return;
+      }
+      if (ui.confirm === "home") {
+        var confirmHome = el("div", { class: "confirm-box" });
+        confirmHome.append(el("p", { text: "Leave this board? Numbers stay in order." }));
+        var yesHome = el("button", { class: "primary", type: "button", text: "Yes, go home" });
+        yesHome.addEventListener("click", function () { showScreen("start"); });
+        var noHome = el("button", { type: "button", text: "Not now" });
+        noHome.addEventListener("click", function () { ui.confirm = null; refreshGame(); });
+        confirmHome.append(yesHome, noHome);
+        box.append(confirmHome);
+        return;
+      }
+      var actions = el("div", { class: "actions" });
+      var undoBtn = el("button", { type: "button", id: "undo", text: "Undo" });
+      undoBtn.addEventListener("click", undo);
+      var skipBtn = el("button", { type: "button", id: "skip", text: "Skip" });
+      skipBtn.addEventListener("click", skipTurn);
+      var newBtn = el("button", { type: "button", id: "new-game", class: "wide", text: "New game" });
+      newBtn.addEventListener("click", function () { ui.confirm = "new"; paintActions(); });
+      actions.append(undoBtn, skipBtn, newBtn);
+      if (themeName() === "festive") {
+        var snowBtn = el("button", {
+          type: "button",
+          id: "snow",
+          class: "wide",
+          text: sess().snow ? "Snow on" : "Snow off",
+          "aria-pressed": sess().snow ? "true" : "false"
+        });
+        snowBtn.addEventListener("click", function () {
+          sess().snow = !sess().snow;
+          refreshGame();
+        });
+        actions.append(snowBtn);
+      }
+      var home = el("button", { type: "button", id: "home", class: "wide", text: "Home" });
+      home.addEventListener("click", function () { ui.confirm = "home"; paintActions(); });
+      actions.append(home);
+      box.append(actions);
+    }
+
+    function onCell(r, c) {
+      if (ui.screen === "practice") {
+        var target = currentPractice();
+        if (ui.practiceShown) return;
+        if (target && r === target.r && c === target.c) {
+          ui.practiceShown = true;
+          ui.practiceNote = "Yes. That is " + PRACTICE[ui.practiceIndex] + ".";
+        } else {
+          ui.practiceNote = "Have another look.";
+        }
+        paintPractice();
+        return;
+      }
+      if (ui.screen === "game") place(r, c, true);
+    }
+
+    function onSubmitMove(event) {
+      event.preventDefault();
+      var input = document.getElementById("move");
+      var text = input ? input.value : "";
+      var parsed = FIR.parseMove(text);
+      if (!parsed) {
+        match.message = "Try a square from A1 to K11.";
+        refreshGame();
+        var again = document.getElementById("move");
+        if (again) {
+          again.value = text;
+          again.focus();
+          again.select();
+        }
+        return;
+      }
+      var kept = text;
+      var ok = place(parsed.r, parsed.c, false);
+      if (!ok) {
+        var field = document.getElementById("move");
+        if (field) {
+          field.value = kept;
+          field.focus();
+          field.select();
+        }
+      }
+    }
+
+    function place(r, c, fromBoard) {
+      if (ui.screen !== "game" || match.over) return false;
+      if (!FIR.inBounds(r, c)) return false;
+      if (match.board[r][c] != null) {
+        match.message = "That square is taken.";
+        refreshGame();
+        return false;
+      }
+      var s = sess();
+      var player = FIR.queuePlayer(s.queueIndex, s.teamSize);
+      match.board[r][c] = player.team;
+      match.history.push({ type: "play", r: r, c: c, q: s.queueIndex, team: player.team, number: player.number });
+      s.turns.push({ q: s.queueIndex, team: player.team, number: player.number, kind: "play" });
+      s.queueIndex += 1;
+      match.message = "";
+      ui.confirm = null;
+      var win = FIR.winner(match.board);
+      if (win) {
+        match.over = win;
+        if (!match.counted) {
+          match.counted = true;
+          ui.gamesPlayed += 1;
+          writeCount(ui.gamesPlayed);
+        }
+        showScreen("win");
+        return true;
+      }
+      refreshGame();
+      var input = document.getElementById("move");
+      if (input && !fromBoard) {
+        input.value = "";
+        input.focus();
+      } else if (input && fromBoard) {
+        input.value = "";
+      }
+      return true;
+    }
+
+    function skipTurn() {
+      if (ui.screen !== "game" || match.over) return;
+      var s = sess();
+      var player = FIR.queuePlayer(s.queueIndex, s.teamSize);
+      match.history.push({ type: "skip", q: s.queueIndex, team: player.team, number: player.number });
+      s.turns.push({ q: s.queueIndex, team: player.team, number: player.number, kind: "skip" });
+      s.queueIndex += 1;
+      match.message = "Skipped " + teamName(player.team) + " " + player.number + ".";
+      ui.confirm = null;
+      refreshGame();
+    }
+
+    function undo() {
+      var last = match.history.pop();
+      if (!last) {
+        match.message = "Nothing to undo.";
+        if (ui.screen === "game") refreshGame();
+        return;
+      }
+      var s = sess();
+      s.turns.pop();
+      s.queueIndex = last.q;
+      if (last.type === "play") match.board[last.r][last.c] = null;
+      if (match.over && match.counted) {
+        ui.gamesPlayed = Math.max(0, ui.gamesPlayed - 1);
+        writeCount(ui.gamesPlayed);
+      }
+      match.over = null;
+      match.counted = false;
+      match.message = "Undone.";
+      ui.confirm = null;
+      if (ui.screen !== "game") showScreen("game");
+      else refreshGame();
+    }
+
+    function renderWin(root) {
+      var name = teamName(match.over.team);
+      var christmas = ui.mode === "christmas";
+      var copy = el("div", { class: "win-copy" });
+      copy.append(el("h1", { class: christmas ? "vroom" : "calm-win", text: christmas ? "Vroom!" : "Well played." }));
+      copy.append(el("p", { class: "win-sub", text: name + " wins." }));
+      var actions = el("div", { class: "win-actions" });
+      var next = el("button", { class: "primary xl", type: "button", id: "next-game", text: "Next game" });
+      next.addEventListener("click", function () {
+        match = blankMatch();
+        ui.hover = "";
+        showScreen("game");
+      });
+      var undoBtn = el("button", { class: "secondary xl", type: "button", id: "undo", text: "Undo" });
+      undoBtn.addEventListener("click", undo);
+      var home = el("button", { class: "secondary xl", type: "button", id: "home", text: "Home" });
+      home.addEventListener("click", function () { showScreen("start"); });
+      var full = fullButton(christmas ? "secondary xl" : "ghost xl");
+      actions.append(next, undoBtn, home, full);
+      copy.append(actions);
+      copy.append(el("p", { class: "wordmark", text: "Five in a Row" }));
+      var wrap = el("div", { class: "board-wrap win-board" });
+      wrap.append(buildBoard(false));
+      root.append(el("main", { class: "win" }, copy, wrap));
+      paintMatchCells(false);
+    }
+
+    document.addEventListener("keydown", function (event) {
+      if (ui.screen !== "game" || match.over) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      var target = event.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (!/^[a-kA-K0-9]$/.test(event.key)) return;
+      var input = document.getElementById("move");
+      if (!input) return;
+      input.focus();
+      input.value = (input.value + event.key).toUpperCase();
+      event.preventDefault();
+    });
+
+    document.addEventListener("fullscreenchange", function () {
+      var button = document.getElementById("full");
+      if (button) button.textContent = fullLabel();
+    });
+
+    window.addEventListener("resize", function () { requestAnimationFrame(fitBoard); });
+    window.addEventListener("online", function () { if (ui.screen === "warmup") showScreen("warmup"); });
+    window.addEventListener("offline", function () { if (ui.screen === "warmup") showScreen("warmup"); });
+
+    setInterval(function () {
+      if (ui.screen !== "game") return;
+      var timer = document.getElementById("timer");
+      if (!timer) return;
+      var text = timerText();
+      timer.hidden = !text;
+      timer.textContent = text;
+      var s = sess();
+      if (text === "Time is up" && s && !s.timeNoted) {
+        s.timeNoted = true;
+        if (!match.message) {
+          match.message = "Time is up. Finish the game if you wish.";
+          var status = document.getElementById("message");
+          if (status) status.textContent = match.message;
+        }
+      }
+    }, 1000);
+
+    showScreen("start");
+  })();
+  </script>
+</body>
+</html>
