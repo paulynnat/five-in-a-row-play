@@ -209,7 +209,9 @@ assert(FIR.queuePlayer(8, 10).team === 0 && FIR.queuePlayer(8, 10).number === 5,
 
 // The page itself stays self-contained.
 assert(!html.includes("\u2014") && !html.includes("\u2013"), "no em or en dashes in the page");
-assert((html.match(/Five in a Row/g) || []).length === 1, "the wordmark appears only once");
+assert(html.includes("Five in a Row"), "the wordmark is present");
+assert(html.includes("Choose a game"), "the game picker is present");
+assert(!new RegExp(["rummi", "kub"].join(""), "i").test(html), "the page never uses the commercial tile-game name");
 const urls = html.match(/https?:\/\/[^"'\\\s)]+/g) || [];
 urls.forEach((url) => {
   const allowed = url.startsWith("https://www.youtube-nocookie.com/embed/") || url.startsWith("http://www.w3.org/2000/svg");
