@@ -667,13 +667,62 @@
     .ttt-side { grid-area: side; }
     .rummy-game {
       grid-template-columns: minmax(0, 1fr) minmax(200px, 250px);
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      grid-template-areas: "banner banner" "table side" "racks racks";
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-areas: "banner banner" "howto howto" "table side" "racks racks";
     }
     .rummy-game .banner { grid-area: banner; }
+    .rummy-howto { grid-area: howto; }
     .rummy-table { grid-area: table; }
     .rummy-side { grid-area: side; }
     .rummy-racks { grid-area: racks; }
+    .rummy-howto {
+      background: var(--gold-soft);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .rummy-howto p {
+      font-size: clamp(15px, 2.2vh, 22px);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .rummy-howto button { flex: 0 0 auto; min-height: 44px; }
+    .turn-alert {
+      background: #f8d7de;
+      border: 3px solid var(--rose);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: clamp(16px, 2.3vh, 24px);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .help-screen {
+      min-height: 100dvh;
+      height: 100dvh;
+      overflow: auto;
+      padding: clamp(12px, 2vh, 28px) clamp(16px, 2.4vw, 36px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.6vh, 18px);
+    }
+    .help-screen h1 { font-size: clamp(32px, 6vh, 64px); font-weight: 800; letter-spacing: -0.03em; }
+    .help-steps { display: flex; flex-direction: column; gap: 10px; }
+    .help-steps p { font-size: clamp(18px, 3vh, 30px); font-weight: 800; line-height: 1.3; }
+    .help-example {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .help-example h2 { font-size: clamp(20px, 3vh, 32px); font-weight: 800; }
+    .setup-grid { grid-template-columns: 1fr 1fr; }
     .side-card, .ttt-score, .ttt-side, .rummy-table, .rummy-side, .rack {
       background: var(--paper);
       border: 3px solid var(--ink);
@@ -973,7 +1022,7 @@
     @media (max-width: 1100px) {
       .picker-choices, .ttt-win, .rummy-win { grid-template-columns: 1fr; }
       .ttt-game { grid-template-columns: 1fr; grid-template-areas: "banner" "board" "score" "side"; }
-      .rummy-game { grid-template-columns: 1fr; grid-template-areas: "banner" "table" "side" "racks"; }
+      .rummy-game { grid-template-columns: 1fr; grid-template-areas: "banner" "howto" "table" "side" "racks"; }
     }
 
     @media print {
@@ -1510,8 +1559,8 @@
     function sess() { return sessions[ui.mode]; }
 
     function themeName() {
-      if (ui.screen === "setup" || ui.screen === "sheet") return sessions.regular.theme;
-      if (ui.mode && sess()) return sess().theme;
+      if (ui.screen === "warmup" || ui.screen === "practice" || ui.screen === "cars") return "festive";
+      if ((ui.screen === "game" || ui.screen === "win") && ui.mode === "christmas") return "festive";
       return "classic";
     }
 
@@ -1659,6 +1708,7 @@
       else if (name === "ttt") renderTtt(app);
       else if (name === "ttt-win") renderTttWin(app);
       else if (name === "rummy") renderRummy(app);
+      else if (name === "rummy-help") renderRummyHelp(app);
       else if (name === "rummy-win") renderRummyWin(app);
       requestAnimationFrame(function () { fitBoard(); });
     }
@@ -1680,6 +1730,7 @@
       regular.append(el("span", { class: "choice-body", text: "Choose the teams, then play a calm game." }));
       regular.addEventListener("click", function () {
         ui.mode = "regular";
+        sessions.regular.theme = "classic";
         showScreen("picker");
       });
       choices.append(xmas, regular);
@@ -1862,12 +1913,6 @@
       root.append(screen);
     }
 
-    function shapeHint() {
-      var s = sessions.regular;
-      if (s.theme === "festive") return "Red stones have a star. Green stones have a circle.";
-      return "Black stones are solid. White stones are a ring.";
-    }
-
     function renderSetup(root) {
       var s = sessions.regular;
       var screen = el("main", { class: "setup" });
@@ -1906,26 +1951,8 @@
       });
       timePanel.append(times);
 
-      var colourPanel = el("section", { class: "panel" });
-      colourPanel.append(el("h2", { text: "Colours" }));
-      var colours = el("div", { class: "seg" });
-      [
-        { id: "classic", label: "Black and White" },
-        { id: "festive", label: "Red and Green" }
-      ].forEach(function (item) {
-        var button = el("button", {
-          type: "button",
-          id: "theme-" + item.id,
-          text: item.label,
-          "aria-pressed": s.theme === item.id ? "true" : "false"
-        });
-        button.addEventListener("click", function () { setTheme(item.id); });
-        colours.append(button);
-      });
-      colourPanel.append(colours);
-      colourPanel.append(el("p", { class: "hint", id: "shape-hint", text: shapeHint() }));
-
-      grid.append(sizePanel, timePanel, colourPanel);
+      sessions.regular.theme = "classic";
+      grid.append(sizePanel, timePanel);
       var foot = el("footer", { class: "setup-foot" });
       foot.append(el("p", { class: "hint", text: "Teams take one turn each, in number order. New game keeps your place in that order." }));
       var buttons = el("div", { class: "setup-foot" });
@@ -1965,19 +1992,10 @@
       showScreen("setup");
     }
 
-    function setTheme(name) {
-      var s = sessions.regular;
-      if (s.theme === name) return;
-      s.theme = name;
-      s.queueIndex = 0;
-      s.turns = [];
-      s.sessionEndsAt = null;
-      showScreen("setup");
-    }
-
     function renderSheet(root) {
       var s = sessions.regular;
-      var teams = THEMES[s.theme].teams;
+      s.theme = "classic";
+      var teams = THEMES.classic.teams;
       var screen = el("main", { class: "sheet-screen" });
       var bar = el("header", { class: "topbar no-print" });
       var back = el("button", { class: "ghost", type: "button", id: "back-setup", text: "Back" });
@@ -2527,6 +2545,7 @@
 
     function startEverydaySession() {
       ui.mode = "regular";
+      sessions.regular.theme = "classic";
       var session = sessions.regular;
       session.sessionEndsAt = Date.now() + session.sessionMinutes * 60000;
       session.timeNoted = false;
@@ -2967,10 +2986,18 @@
       });
       var home = el("button", { type: "button", id: "home", text: "Home" });
       home.addEventListener("click", function () { showScreen("start"); });
-      side.append(draw, done, undoBtn, hint, home);
+      var alert = el("p", { class: "turn-alert", id: "turn-alert", role: "status" });
+      alert.hidden = true;
+      side.append(alert, draw, done, undoBtn, hint, home);
+
+      var howto = el("section", { class: "rummy-howto", id: "rummy-howto" });
+      howto.append(el("p", { text: "1. Tap a tile, then tap a set or New meld. 2. Make runs (same colour, 1-2-3) or groups (same number, different colours), 3 or more tiles. 3. Tap Done. Can't play? Tap Draw tile. That ends your turn." }));
+      var howtoBtn = el("button", { type: "button", id: "how-to-play-strip", text: "How to play" });
+      howtoBtn.addEventListener("click", function () { showScreen("rummy-help"); });
+      howto.append(howtoBtn);
 
       var racks = el("div", { class: "rummy-racks", id: "rummy-racks" });
-      screen.append(banner, table, side, racks);
+      screen.append(banner, howto, table, side, racks);
       root.append(screen);
       paintRummy();
     }
@@ -3000,6 +3027,12 @@
       if (draw) draw.disabled = rummy.played || rummy.bag.length === 0;
       var message = document.getElementById("rummy-message");
       if (message) message.textContent = rummy.message || "";
+      var alert = document.getElementById("turn-alert");
+      if (alert) {
+        var blocked = rummy.message && /You have not played a tile/.test(rummy.message);
+        alert.hidden = !blocked;
+        alert.textContent = blocked ? rummy.message : "";
+      }
       rummy.hint = rummy.hintOn ? RUMMY.findHint(rummy.racks[player.team], rummy.table) : null;
       paintMelds();
       paintRacks();
@@ -3179,7 +3212,7 @@
 
     function doneRummy() {
       if (!rummy.played) {
-        rummy.message = rummy.bag.length ? "Play tiles, or draw a tile." : "Play tiles, or end the game if the bag is empty.";
+        rummy.message = rummy.bag.length ? "You have not played a tile. Tap a tile and make a set, then tap Done. Or tap Draw tile to end your turn." : "Play tiles, or end the game if the bag is empty.";
         if (rummy.bag.length === 0) {
           rummy.over = RUMMY.endByBag(rummy.racks, rummy.bag);
           showScreen("rummy-win");
@@ -3223,6 +3256,42 @@
       rummy.played = false;
       rummy.message = "Turn undone.";
       paintRummy();
+    }
+
+    function renderRummyHelp(root) {
+      var screen = el("main", { class: "help-screen" });
+      var bar = el("header", { class: "topbar" });
+      var back = el("button", { class: "primary", type: "button", id: "back-to-rummy", text: "Back to the game" });
+      back.addEventListener("click", function () { showScreen("rummy"); });
+      bar.append(back, el("h1", { text: "How to play" }), fullButton("ghost"));
+      screen.append(bar);
+      var steps = el("div", { class: "help-steps" });
+      steps.append(el("p", { text: "1. Tap a tile on your rack, then tap a set or New meld." }));
+      steps.append(el("p", { text: "2. A run is 3 or more tiles of the same colour, in order, such as 4, 5, 6 blue." }));
+      steps.append(el("p", { text: "3. A group is 3 or 4 tiles with the same number and different colours, such as 9 blue, 9 orange, 9 teal." }));
+      steps.append(el("p", { text: "4. Tap Done when every set is ready. The turn then goes to the other team." }));
+      steps.append(el("p", { text: "5. If you cannot play, tap Draw tile. That ends your turn." }));
+      screen.append(steps);
+      var example = el("section", { class: "help-example" });
+      example.append(el("h2", { text: "A tiny example" }));
+      example.append(el("p", { class: "hint", text: "Black team has 4 blue, 5 blue, 6 blue. Tap each tile, then tap New meld. Then tap Done." }));
+      var run = el("div", { class: "meld" });
+      [
+        { colour: 0, number: 4, copy: 0 },
+        { colour: 0, number: 5, copy: 0 },
+        { colour: 0, number: 6, copy: 0 }
+      ].forEach(function (tile) { run.append(makeTileFace(tile, "", "span")); });
+      example.append(run);
+      example.append(el("p", { class: "hint", text: "A group can be 9 blue, 9 orange and 9 teal." }));
+      var group = el("div", { class: "meld" });
+      [
+        { colour: 0, number: 9, copy: 0 },
+        { colour: 1, number: 9, copy: 0 },
+        { colour: 2, number: 9, copy: 0 }
+      ].forEach(function (tile) { group.append(makeTileFace(tile, "", "span")); });
+      example.append(group);
+      screen.append(example);
+      root.append(screen);
     }
 
     function renderRummyWin(root) {
