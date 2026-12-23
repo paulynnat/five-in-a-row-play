@@ -230,6 +230,11 @@ assert(RUMMY.endByBag([[tile(0, 1)], [tile(1, 2)]], [tile(3, 3)]) === null, "a b
 assert(!new RegExp(["rummi", "kub"].join(""), "i").test(html), "the page never uses the commercial tile-game name");
 assert(html.includes("Show a hint"), "the hint button copy is present");
 assert(html.includes("Best of 5"), "tic-tac-toe match copy is present");
+assert(html.includes("How to play"), "rummy how to play copy is present");
+assert(html.includes("You have not played a tile"), "done without a play shows a clear message");
+assert(html.includes("same colour, in order"), "rummy rules still use colour wording");
+assert(!html.includes('id: "theme-festive"') && !html.includes("theme-festive\", label"), "regular play has no colour theme picker");
+assert(html.includes("then Red and Green"), "Christmas Commons still uses Red and Green");
 
 console.log(passed + " passed, " + failed + " failed");
 if (failed > 0) process.exit(1);
