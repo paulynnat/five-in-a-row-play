@@ -577,6 +577,405 @@
       .choices, .setup-grid, .warmup-grid { grid-template-columns: 1fr; }
       .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
+    .picker-choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 2vh, 28px);
+      margin-top: clamp(4px, 1vh, 10px);
+    }
+    .game-tile {
+      min-height: clamp(220px, 42vh, 420px);
+      text-align: left;
+      padding: clamp(14px, 2.2vh, 28px);
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: clamp(6px, 1vh, 12px);
+      border-radius: 28px;
+      border-width: 4px;
+    }
+    .game-tile:hover { background: #fffdf8; }
+    .game-tile.rose-edge { border-color: var(--rose); }
+    .tile-art {
+      width: 100%;
+      min-height: clamp(88px, 16vh, 150px);
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+    .mini-fir {
+      display: grid;
+      grid-template-columns: repeat(5, 22px);
+      grid-template-rows: repeat(5, 22px);
+      border: 2px solid var(--ink);
+      background: #fff;
+    }
+    .mini-fir span {
+      border: 1px solid var(--ink);
+      display: grid;
+      place-items: center;
+    }
+    .mini-fir i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: block;
+    }
+    .mini-fir .b { background: #141414; }
+    .mini-fir .w { background: #fbfbf8; box-shadow: inset 0 0 0 2px #161616; }
+    .mini-ttt {
+      display: grid;
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(3, 36px);
+      border: 2px solid var(--ink);
+      background: #fff;
+    }
+    .mini-ttt span {
+      border: 1px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .mini-rummy {
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      gap: 6px;
+    }
+
+    .ttt-game, .rummy-game {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      box-sizing: border-box;
+      display: grid;
+      gap: clamp(6px, 1vh, 12px);
+      padding: clamp(6px, 1vh, 12px);
+    }
+    .ttt-game {
+      grid-template-columns: minmax(200px, 280px) minmax(0, 1fr) minmax(210px, 280px);
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: "banner banner banner" "score board side";
+    }
+    .ttt-game .banner { grid-area: banner; }
+    .ttt-score { grid-area: score; }
+    .ttt-board-wrap { grid-area: board; }
+    .ttt-side { grid-area: side; }
+    .rummy-game {
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 250px);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas: "banner banner" "table side" "racks racks";
+    }
+    .rummy-game .banner { grid-area: banner; }
+    .rummy-table { grid-area: table; }
+    .rummy-side { grid-area: side; }
+    .rummy-racks { grid-area: racks; }
+    .side-card, .ttt-score, .ttt-side, .rummy-table, .rummy-side, .rack {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: clamp(10px, 1.4vh, 16px);
+      min-height: 0;
+      min-width: 0;
+    }
+    .ttt-score, .ttt-side, .rummy-side {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.2vh, 12px);
+      overflow: auto;
+    }
+    .ttt-score h2, .ttt-side h2, .rummy-side h2, .rummy-table h2 {
+      font-size: clamp(18px, 2.6vh, 28px);
+      font-weight: 800;
+    }
+    .score-note, .side-note, .table-help {
+      font-size: clamp(14px, 2vh, 20px);
+      font-weight: 700;
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: clamp(18px, 2.6vh, 28px);
+      font-weight: 800;
+    }
+    .score-row.lead { background: var(--gold-soft); box-shadow: inset 0 0 0 3px #b68b3e; }
+    .score-row .who { display: flex; align-items: center; gap: 8px; }
+    .score-num { font-size: clamp(28px, 4.4vh, 48px); line-height: 1; }
+    .round-dots { display: flex; gap: 8px; flex-wrap: wrap; }
+    .round-dot {
+      width: clamp(32px, 4.6vh, 44px);
+      height: clamp(32px, 4.6vh, 44px);
+      border-radius: 50%;
+      border: 3px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: clamp(14px, 2vh, 20px);
+      background: #fff;
+    }
+    .round-dot.won-0 { background: #141414; color: #fff; }
+    .round-dot.won-1 { background: #fbfbf8; }
+    .round-dot.now { background: var(--gold); }
+    .legend { display: flex; flex-direction: column; gap: 6px; font-weight: 800; font-size: clamp(15px, 2.1vh, 22px); }
+    .legend span { display: flex; align-items: center; gap: 8px; }
+    .mark-x, .mark-o {
+      width: 72%;
+      height: 72%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .mark-x { font-size: 78%; color: #141414; }
+    .mark-o {
+      border: 0.12em solid #161616;
+      border-radius: 50%;
+      width: 62%;
+      height: 62%;
+    }
+    .ttt-board-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+    }
+    .ttt-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: min(100%, calc(100dvh - 160px), 620px);
+      height: min(100%, calc(100dvh - 160px), 620px);
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .ttt-cell {
+      border-radius: 0;
+      border: 2px solid var(--ink);
+      background: #fff;
+      min-height: 0;
+      padding: 0;
+      position: relative;
+    }
+    .ttt-cell.last { box-shadow: inset 0 0 0 5px var(--gold); }
+    .ttt-cell.win-cell { background: var(--gold); }
+    .ttt-cell .mark-x, .ttt-cell .mark-o { width: 58%; height: 58%; font-size: clamp(42px, 10vh, 92px); }
+    .ttt-cell .mark-o { width: 52%; height: 52%; border-width: 8px; }
+    .win-line {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .stack-actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+    .stack-actions button { width: 100%; }
+    .banner-round { font-size: clamp(16px, 2.4vh, 28px); font-weight: 800; white-space: nowrap; }
+    .ttt-game .banner h1, .rummy-game .banner h1 { display: flex; align-items: center; gap: 12px; }
+    .legend .mark-x, .legend .mark-o { width: 28px; height: 28px; font-size: 28px; }
+    .legend .mark-o { border-width: 4px; }
+    body[data-screen="ttt"] #app,
+    body[data-screen="rummy"] #app,
+    body[data-screen="ttt-win"] #app,
+    body[data-screen="rummy-win"] #app { height: 100dvh; overflow: hidden; }
+
+    .ttt-win, .rummy-win {
+      min-height: 100dvh;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(340px, 0.9fr) minmax(360px, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding: 24px 28px;
+      overflow: hidden;
+    }
+    .ttt-win .ttt-board-wrap {
+      grid-area: auto;
+      width: 100%;
+      height: min(640px, calc(100dvh - 48px));
+    }
+    .ttt-win .ttt-board {
+      width: min(100%, calc(100dvh - 80px), 620px);
+      height: min(100%, calc(100dvh - 80px), 620px);
+      aspect-ratio: 1;
+    }
+    .ttt-win .win-actions button { white-space: nowrap; }
+    .ttt-win-head { display: flex; align-items: center; gap: 16px; }
+    .ttt-win-head .stone { width: 72px; height: 72px; }
+    .ttt-win .calm-win, .rummy-win .calm-win { font-size: clamp(42px, 8vh, 84px); }
+    .ttt-win .win-sub, .rummy-win .win-sub { font-size: clamp(22px, 3.6vh, 40px); }
+    .match-note { font-size: clamp(18px, 2.8vh, 30px); font-weight: 800; color: var(--rose); }
+    .win-score { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    .win-score .score-row { min-width: 180px; }
+
+    .rummy-table {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: auto;
+    }
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .meld-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .meld, .new-meld {
+      display: flex;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 12px;
+      background: #f4f1ea;
+      border: 2px solid transparent;
+      min-height: 72px;
+      align-items: center;
+    }
+    .meld.pending { background: #fff8e8; border-color: #b68b3e; }
+    .meld.hint, .tile.hint, .new-meld.hint { box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px var(--ink); }
+    .new-meld {
+      border: 3px dashed var(--ink);
+      background: #fff;
+      min-width: 140px;
+      justify-content: center;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tile {
+      width: clamp(40px, 5.4vh, 58px);
+      height: clamp(52px, 7.2vh, 74px);
+      border-radius: 10px;
+      border: 2px solid #cfcabe;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0;
+      min-height: 0;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .tile .tile-num { font-size: clamp(18px, 2.8vh, 28px); }
+    .tile .pip { width: 10px; height: 10px; display: block; }
+    .tile.blue { color: #1d5fbf; }
+    .tile.orange { color: #d06a12; }
+    .tile.teal { color: #0f7a72; }
+    .tile.plum { color: #8a2d6b; }
+    .pip.circle { border-radius: 50%; background: currentColor; }
+    .pip.square { background: currentColor; }
+    .pip.triangle {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 10px solid currentColor;
+      background: transparent;
+    }
+    .pip.diamond {
+      width: 9px;
+      height: 9px;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+    .tile.selected { box-shadow: 0 0 0 3px var(--ink); background: var(--gold-soft); }
+    .tile.from-rack { cursor: pointer; }
+    .bag-card {
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bag-stack {
+      width: 42px;
+      height: 54px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: linear-gradient(#f7f1e4, #e7dcc4);
+      box-shadow: 4px 4px 0 #d9d0be;
+    }
+    .bag-count { font-size: clamp(28px, 4.6vh, 48px); font-weight: 800; line-height: 0.9; }
+    .bag-label { font-size: clamp(13px, 1.8vh, 18px); font-weight: 800; }
+    .hint-btn {
+      border-style: dashed;
+      background: var(--gold-soft);
+    }
+    .rummy-racks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+    .rack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px 10px;
+    }
+    .rack.playing { background: var(--gold-soft); box-shadow: inset 0 0 0 3px #b68b3e; }
+    .rack-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: clamp(15px, 2.1vh, 22px);
+    }
+    .rack-head .who { display: flex; align-items: center; gap: 8px; }
+    .playing-now {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: clamp(12px, 1.6vh, 16px);
+    }
+    .rack-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rack-hint { font-size: clamp(13px, 1.8vh, 18px); font-weight: 800; min-height: 1.2em; }
+    .rummy-message { font-size: clamp(14px, 2vh, 20px); font-weight: 800; min-height: 1.2em; }
+
+    @media (max-height: 660px) {
+      .game-tile { min-height: 0; }
+      .tile-art { min-height: 72px; }
+      .ttt-board { width: min(100%, calc(100dvh - 130px), 480px); height: min(100%, calc(100dvh - 130px), 480px); }
+      .tile { width: 38px; height: 50px; }
+      .tile .tile-num { font-size: 18px; }
+      .rummy-game { gap: 6px; padding: 6px; }
+      .ttt-game .banner, .rummy-game .banner { min-height: 48px; }
+      .ttt-game .banner h1, .rummy-game .banner h1 { font-size: clamp(22px, 4.2vh, 36px); }
+      .rummy-side { gap: 6px; padding: 8px; overflow: auto; }
+      .rummy-side button { min-height: 40px; font-size: 16px; padding: 4px 10px; }
+      .bag-card { padding: 6px 8px; }
+      .bag-count { font-size: 28px; }
+    }
+    @media (max-width: 1100px) {
+      .picker-choices, .ttt-win, .rummy-win { grid-template-columns: 1fr; }
+      .ttt-game { grid-template-columns: 1fr; grid-template-areas: "banner" "board" "score" "side"; }
+      .rummy-game { grid-template-columns: 1fr; grid-template-areas: "banner" "table" "side" "racks"; }
+    }
+
     @media print {
       body { background: #fff !important; }
       .no-print { display: none !important; }
@@ -708,6 +1107,321 @@
   })();
   </script>
 
+  <script id="ttt-pure">
+  (function () {
+    var LINES = [
+      { cells: [[0, 0], [0, 1], [0, 2]], name: "across the top" },
+      { cells: [[1, 0], [1, 1], [1, 2]], name: "across the middle" },
+      { cells: [[2, 0], [2, 1], [2, 2]], name: "across the bottom" },
+      { cells: [[0, 0], [1, 0], [2, 0]], name: "down the left" },
+      { cells: [[0, 1], [1, 1], [2, 1]], name: "down the middle" },
+      { cells: [[0, 2], [1, 2], [2, 2]], name: "down the right" },
+      { cells: [[0, 0], [1, 1], [2, 2]], name: "corner to corner" },
+      { cells: [[0, 2], [1, 1], [2, 0]], name: "corner to corner" }
+    ];
+
+    function emptyBoard() {
+      return [
+        [null, null, null],
+        [null, null, null],
+        [null, null, null]
+      ];
+    }
+
+    function winner(board) {
+      for (var i = 0; i < LINES.length; i++) {
+        var line = LINES[i];
+        var a = board[line.cells[0][0]][line.cells[0][1]];
+        var b = board[line.cells[1][0]][line.cells[1][1]];
+        var c = board[line.cells[2][0]][line.cells[2][1]];
+        if (a != null && a === b && b === c) {
+          return { team: a, cells: line.cells.slice(), name: line.name };
+        }
+      }
+      return null;
+    }
+
+    function isDraw(board) {
+      if (winner(board)) return false;
+      for (var r = 0; r < 3; r++) {
+        for (var c = 0; c < 3; c++) {
+          if (board[r][c] == null) return false;
+        }
+      }
+      return true;
+    }
+
+    function matchWinner(scores) {
+      if (scores[0] >= 3) return 0;
+      if (scores[1] >= 3) return 1;
+      return null;
+    }
+
+    globalThis.TTT = {
+      LINES: LINES,
+      emptyBoard: emptyBoard,
+      winner: winner,
+      isDraw: isDraw,
+      matchWinner: matchWinner
+    };
+  })();
+  </script>
+
+  <script id="rummy-pure">
+  (function () {
+    var COLOURS = [
+      { id: "blue", name: "blue", shape: "circle" },
+      { id: "orange", name: "orange", shape: "square" },
+      { id: "teal", name: "teal", shape: "triangle" },
+      { id: "plum", name: "plum", shape: "diamond" }
+    ];
+
+    function tileId(colour, number, copy) {
+      return colour + "-" + number + "-" + copy;
+    }
+
+    function makeTile(colour, number, copy) {
+      return { id: tileId(colour, number, copy), colour: colour, number: number, copy: copy };
+    }
+
+    function makeDeck() {
+      var deck = [];
+      for (var colour = 0; colour < 4; colour++) {
+        for (var number = 1; number <= 13; number++) {
+          deck.push(makeTile(colour, number, 0));
+          deck.push(makeTile(colour, number, 1));
+        }
+      }
+      return deck;
+    }
+
+    function shuffle(deck, rng) {
+      var list = deck.slice();
+      var random = rng || Math.random;
+      for (var i = list.length - 1; i > 0; i--) {
+        var j = Math.floor(random() * (i + 1));
+        var tmp = list[i];
+        list[i] = list[j];
+        list[j] = tmp;
+      }
+      return list;
+    }
+
+    function deal(deck) {
+      var bag = (deck || makeDeck()).slice();
+      var racks = [[], []];
+      for (var n = 0; n < 14; n++) {
+        racks[0].push(bag.pop());
+        racks[1].push(bag.pop());
+      }
+      return { bag: bag, racks: racks, table: [] };
+    }
+
+    function colourName(colour) {
+      return COLOURS[colour] ? COLOURS[colour].name : "";
+    }
+
+    function sortTiles(tiles) {
+      return tiles.slice().sort(function (a, b) {
+        if (a.colour !== b.colour) return a.colour - b.colour;
+        if (a.number !== b.number) return a.number - b.number;
+        return a.copy - b.copy;
+      });
+    }
+
+    function isRun(tiles) {
+      if (!tiles || tiles.length < 3) return false;
+      var colour = tiles[0].colour;
+      var numbers = [];
+      for (var i = 0; i < tiles.length; i++) {
+        if (tiles[i].colour !== colour) return false;
+        if (numbers.indexOf(tiles[i].number) !== -1) return false;
+        numbers.push(tiles[i].number);
+      }
+      numbers.sort(function (a, b) { return a - b; });
+      for (var n = 1; n < numbers.length; n++) {
+        if (numbers[n] !== numbers[n - 1] + 1) return false;
+      }
+      return true;
+    }
+
+    function isGroup(tiles) {
+      if (!tiles || tiles.length < 3 || tiles.length > 4) return false;
+      var number = tiles[0].number;
+      var seen = {};
+      for (var i = 0; i < tiles.length; i++) {
+        if (tiles[i].number !== number) return false;
+        if (seen[tiles[i].colour]) return false;
+        seen[tiles[i].colour] = true;
+      }
+      return true;
+    }
+
+    function isMeld(tiles) {
+      return isRun(tiles) || isGroup(tiles);
+    }
+
+    function meldKind(tiles) {
+      if (isRun(tiles)) return "run";
+      if (isGroup(tiles)) return "group";
+      return null;
+    }
+
+    function canAdd(meld, tile) {
+      if (!meld || !tile || !isMeld(meld)) return false;
+      if (isRun(meld)) {
+        if (tile.colour !== meld[0].colour) return false;
+        var numbers = meld.map(function (item) { return item.number; }).sort(function (a, b) { return a - b; });
+        return tile.number === numbers[0] - 1 || tile.number === numbers[numbers.length - 1] + 1;
+      }
+      if (meld.length >= 4) return false;
+      if (tile.number !== meld[0].number) return false;
+      for (var i = 0; i < meld.length; i++) {
+        if (meld[i].colour === tile.colour) return false;
+      }
+      return true;
+    }
+
+    function addTile(meld, tile) {
+      if (!canAdd(meld, tile)) return null;
+      var next = meld.concat([tile]);
+      if (isRun(next)) {
+        next.sort(function (a, b) { return a.number - b.number; });
+      } else {
+        next.sort(function (a, b) { return a.colour - b.colour; });
+      }
+      return next;
+    }
+
+    function rackTotal(tiles) {
+      var total = 0;
+      for (var i = 0; i < tiles.length; i++) total += tiles[i].number;
+      return total;
+    }
+
+    function tableIsValid(table) {
+      for (var i = 0; i < table.length; i++) {
+        if (!isMeld(table[i])) return false;
+      }
+      return true;
+    }
+
+    function findRunHint(rack) {
+      for (var colour = 0; colour < 4; colour++) {
+        var byNumber = {};
+        rack.forEach(function (tile) {
+          if (tile.colour === colour && !byNumber[tile.number]) byNumber[tile.number] = tile;
+        });
+        var start = null;
+        var run = [];
+        for (var number = 1; number <= 14; number++) {
+          if (byNumber[number]) {
+            if (start == null) start = number;
+            run.push(byNumber[number]);
+          } else {
+            if (run.length >= 3) {
+              return {
+                kind: "run",
+                tiles: run.slice(0, 3),
+                text: "Hint: " + run[0].number + ", " + run[1].number + ", " + run[2].number + " " + colourName(colour) + " make a run."
+              };
+            }
+            start = null;
+            run = [];
+          }
+        }
+      }
+      return null;
+    }
+
+    function findGroupHint(rack) {
+      for (var number = 1; number <= 13; number++) {
+        var byColour = {};
+        rack.forEach(function (tile) {
+          if (tile.number === number && !byColour[tile.colour]) byColour[tile.colour] = tile;
+        });
+        var tiles = [];
+        for (var colour = 0; colour < 4; colour++) {
+          if (byColour[colour]) tiles.push(byColour[colour]);
+        }
+        if (tiles.length >= 3) {
+          var names = tiles.slice(0, 3).map(function (tile) {
+            return tile.number + " " + colourName(tile.colour);
+          });
+          return {
+            kind: "group",
+            tiles: tiles.slice(0, 3),
+            text: "Hint: " + names.join(", ") + " make a group."
+          };
+        }
+      }
+      return null;
+    }
+
+    function findAddHint(rack, table) {
+      for (var m = 0; m < table.length; m++) {
+        for (var t = 0; t < rack.length; t++) {
+          if (canAdd(table[m], rack[t])) {
+            var tile = rack[t];
+            return {
+              kind: "add",
+              tiles: [tile],
+              meldIndex: m,
+              text: "Hint: " + tile.number + " " + colourName(tile.colour) + " can join a set on the table."
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    function findHint(rack, table) {
+      return findRunHint(rack) || findGroupHint(rack) || findAddHint(rack, table || []);
+    }
+
+    function endByEmptyRack(racks) {
+      if (racks[0].length === 0) return { winner: 0, reason: "empty" };
+      if (racks[1].length === 0) return { winner: 1, reason: "empty" };
+      return null;
+    }
+
+    function endByBag(racks, bag) {
+      if (bag.length > 0) return null;
+      var totals = [rackTotal(racks[0]), rackTotal(racks[1])];
+      if (totals[0] < totals[1]) return { winner: 0, reason: "bag", totals: totals };
+      if (totals[1] < totals[0]) return { winner: 1, reason: "bag", totals: totals };
+      return { winner: null, reason: "bag", totals: totals };
+    }
+
+    function cloneTiles(tiles) {
+      return tiles.map(function (tile) {
+        return { id: tile.id, colour: tile.colour, number: tile.number, copy: tile.copy };
+      });
+    }
+
+    globalThis.RUMMY = {
+      COLOURS: COLOURS,
+      makeDeck: makeDeck,
+      shuffle: shuffle,
+      deal: deal,
+      colourName: colourName,
+      sortTiles: sortTiles,
+      isRun: isRun,
+      isGroup: isGroup,
+      isMeld: isMeld,
+      meldKind: meldKind,
+      canAdd: canAdd,
+      addTile: addTile,
+      rackTotal: rackTotal,
+      tableIsValid: tableIsValid,
+      findHint: findHint,
+      endByEmptyRack: endByEmptyRack,
+      endByBag: endByBag,
+      cloneTiles: cloneTiles
+    };
+  })();
+  </script>
+
   <script>
   (function () {
     var FIR = globalThis.FIR;
@@ -783,7 +1497,8 @@
       practiceNote: "No scoring. Find the square together.",
       gamesPlayed: readCount(),
       confirm: null,
-      hover: ""
+      hover: "",
+      pickedGame: null
     };
 
     function blankMatch() {
@@ -940,6 +1655,11 @@
       else if (name === "sheet") renderSheet(app);
       else if (name === "game") renderGame(app);
       else if (name === "win") renderWin(app);
+      else if (name === "picker") renderPicker(app);
+      else if (name === "ttt") renderTtt(app);
+      else if (name === "ttt-win") renderTttWin(app);
+      else if (name === "rummy") renderRummy(app);
+      else if (name === "rummy-win") renderRummyWin(app);
       requestAnimationFrame(function () { fitBoard(); });
     }
 
@@ -960,7 +1680,7 @@
       regular.append(el("span", { class: "choice-body", text: "Choose the teams, then play a calm game." }));
       regular.addEventListener("click", function () {
         ui.mode = "regular";
-        showScreen("setup");
+        showScreen("picker");
       });
       choices.append(xmas, regular);
       main.append(choices);
@@ -1213,6 +1933,14 @@
       print.addEventListener("click", function () { showScreen("sheet"); });
       var start = el("button", { class: "primary xl", type: "button", id: "start-regular", text: "Start" });
       start.addEventListener("click", function () {
+        if (ui.pickedGame === "ttt") {
+          startTttMatch();
+          return;
+        }
+        if (ui.pickedGame === "rummy") {
+          startRummyMatch();
+          return;
+        }
         ui.mode = "regular";
         var session = sessions.regular;
         session.sessionEndsAt = Date.now() + session.sessionMinutes * 60000;
@@ -1688,6 +2416,846 @@
         }
       }
     }, 1000);
+
+
+    function pickerButton() {
+      var button = el("button", { class: "ghost", type: "button", id: "choose-game", text: "Choose a game" });
+      button.addEventListener("click", function () { showScreen("picker"); });
+      return button;
+    }
+
+    function miniFirArt() {
+      var board = el("div", { class: "mini-fir", "aria-hidden": "true" });
+      var marks = {
+        "1,2": "b", "2,3": "w", "2,2": "b", "3,1": "w", "3,2": "b", "4,3": "w"
+      };
+      for (var r = 0; r < 5; r++) {
+        for (var c = 0; c < 5; c++) {
+          var cell = el("span");
+          var kind = marks[r + "," + c];
+          if (kind) cell.append(el("i", { class: kind }));
+          board.append(cell);
+        }
+      }
+      return board;
+    }
+
+    function miniTttArt() {
+      var board = el("div", { class: "mini-ttt", "aria-hidden": "true" });
+      ["X", "O", "", "", "X", "O", "", "", "X"].forEach(function (mark) {
+        board.append(el("span", { text: mark }));
+      });
+      return board;
+    }
+
+    function makeTileFace(tile, extraClass, tag) {
+      var colour = RUMMY.COLOURS[tile.colour];
+      var node = el(tag || "button", {
+        class: "tile " + colour.id + (extraClass ? " " + extraClass : ""),
+        type: tag === "span" ? null : "button",
+        "data-tile": tile.id,
+        "aria-label": tile.number + " " + colour.name
+      });
+      node.append(el("span", { class: "tile-num", text: String(tile.number) }));
+      node.append(el("span", { class: "pip " + colour.shape }));
+      return node;
+    }
+
+    function makeTileButton(tile, extraClass) {
+      return makeTileFace(tile, extraClass, "button");
+    }
+
+    function miniRummyArt() {
+      var wrap = el("div", { class: "mini-rummy", "aria-hidden": "true" });
+      [
+        { colour: 0, number: 5, copy: 0 },
+        { colour: 0, number: 6, copy: 0 },
+        { colour: 0, number: 7, copy: 0 },
+        { colour: 1, number: 9, copy: 0 },
+        { colour: 2, number: 9, copy: 0 },
+        { colour: 3, number: 9, copy: 0 }
+      ].forEach(function (tile) {
+        wrap.append(makeTileFace(tile, "", "span"));
+      });
+      return wrap;
+    }
+
+    function renderPicker(root) {
+      var main = el("div", { class: "start-main" });
+      main.append(el("h1", { text: "Choose a game" }));
+      main.append(el("p", { class: "lede", text: "Everyday games for the living room television." }));
+      var choices = el("div", { class: "picker-choices" });
+
+      var fir = el("button", { class: "game-tile", type: "button", id: "pick-fir" });
+      fir.append(el("div", { class: "tile-art" }, miniFirArt()));
+      fir.append(el("span", { class: "kicker", text: "Five in a row wins" }));
+      fir.append(el("span", { class: "choice-title", text: "Five in a Row" }));
+      fir.append(el("span", { class: "choice-body", text: "Black and White. Everyone takes a turn." }));
+      fir.addEventListener("click", function () {
+        ui.pickedGame = "fir";
+        showScreen("setup");
+      });
+
+      var ttt = el("button", { class: "game-tile rose-edge", type: "button", id: "pick-ttt" });
+      ttt.append(el("div", { class: "tile-art" }, miniTttArt()));
+      ttt.append(el("span", { class: "kicker", text: "Three in a row wins" }));
+      ttt.append(el("span", { class: "choice-title", text: "Tic-tac-toe" }));
+      ttt.append(el("span", { class: "choice-body", text: "Quick rounds. Best of five." }));
+      ttt.addEventListener("click", function () {
+        ui.pickedGame = "ttt";
+        showScreen("setup");
+      });
+
+      var rum = el("button", { class: "game-tile rose-edge", type: "button", id: "pick-rummy" });
+      rum.append(el("div", { class: "tile-art" }, miniRummyArt()));
+      rum.append(el("span", { class: "kicker", text: "Make runs and groups" }));
+      rum.append(el("span", { class: "choice-title", text: "Rummy Tiles" }));
+      rum.append(el("span", { class: "choice-body", text: "Open hands. Everyone can help." }));
+      rum.addEventListener("click", function () {
+        ui.pickedGame = "rummy";
+        showScreen("setup");
+      });
+
+      choices.append(fir, ttt, rum);
+      main.append(choices);
+      var screen = el("main", { class: "start" });
+      var bar = el("header", { class: "topbar" });
+      bar.append(homeButton(), fullButton("ghost"));
+      screen.append(bar, main);
+      root.append(screen);
+    }
+
+    function startEverydaySession() {
+      ui.mode = "regular";
+      var session = sessions.regular;
+      session.sessionEndsAt = Date.now() + session.sessionMinutes * 60000;
+      session.timeNoted = false;
+    }
+
+    function blankTtt() {
+      return {
+        board: TTT.emptyBoard(),
+        history: [],
+        scores: [0, 0],
+        roundWins: [],
+        round: 1,
+        starter: 0,
+        last: null,
+        over: null,
+        matchOver: false,
+        drawn: false,
+        message: ""
+      };
+    }
+
+    var ttt = blankTtt();
+
+    function startTttMatch() {
+      startEverydaySession();
+      ttt = blankTtt();
+      showScreen("ttt");
+    }
+
+    function tttMark(team) {
+      return team === 0 ? "X" : "O";
+    }
+
+    function tttMarkNode(team) {
+      if (team === 0) return el("span", { class: "mark-x", text: "X" });
+      return el("span", { class: "mark-o" });
+    }
+
+    function renderTtt(root) {
+      var screen = el("main", { class: "ttt-game" });
+      var banner = el("header", { class: "banner" });
+      var title = el("h1", { id: "banner-text", role: "status", "aria-live": "polite" });
+      var player = currentPlayer();
+      title.append(makeStone(player.team, true), document.createTextNode(" " + teamName(player.team) + " " + player.number + ", your move!"));
+      banner.append(title);
+      var sideHead = el("div", { class: "banner-side" });
+      sideHead.append(el("p", { class: "banner-round", id: "ttt-round", text: "Round " + ttt.round + " of 5" }));
+      sideHead.append(fullButton("on-dark"));
+      banner.append(sideHead);
+
+      var score = el("aside", { class: "ttt-score" });
+      score.append(el("h2", { text: "Score" }));
+      score.append(el("p", { class: "score-note", text: "Best of 5. First to 3 rounds wins." }));
+      score.append(el("div", { id: "ttt-score-rows" }));
+      score.append(el("h2", { text: "Rounds" }));
+      score.append(el("div", { class: "round-dots", id: "ttt-dots" }));
+      var legend = el("div", { class: "legend" });
+      legend.append(el("span", {}, el("span", { class: "mark-x", text: "X" }), teamName(0) + " plays X"));
+      legend.append(el("span", {}, el("span", { class: "mark-o" }), teamName(1) + " plays O"));
+      score.append(legend);
+
+      var wrap = el("div", { class: "ttt-board-wrap" });
+      wrap.append(buildTttBoard(true));
+
+      var side = el("aside", { class: "ttt-side" });
+      side.append(el("h2", { text: "Place a mark" }));
+      side.append(el("p", { class: "side-note", id: "ttt-help", text: teamName(player.team) + " team taps an empty square." }));
+      side.append(el("p", { class: "rummy-message", id: "ttt-message", role: "status" }));
+      var actions = el("div", { class: "stack-actions" });
+      var undoBtn = el("button", { type: "button", id: "undo", text: "Undo" });
+      undoBtn.addEventListener("click", undoTtt);
+      var newBtn = el("button", { type: "button", id: "new-game", text: "New game" });
+      newBtn.addEventListener("click", function () { startTttMatch(); });
+      var home = el("button", { type: "button", id: "home", text: "Home" });
+      home.addEventListener("click", function () { showScreen("start"); });
+      actions.append(undoBtn, newBtn, home);
+      side.append(actions);
+
+      screen.append(banner, score, wrap, side);
+      root.append(screen);
+      paintTtt();
+    }
+
+    function buildTttBoard(interactive) {
+      var board = el("div", { class: "ttt-board", id: "ttt-board", role: "group", "aria-label": "Tic-tac-toe board" });
+      for (var r = 0; r < 3; r++) {
+        for (var c = 0; c < 3; c++) {
+          var button = el("button", {
+            class: "ttt-cell",
+            type: "button",
+            "data-r": String(r),
+            "data-c": String(c),
+            "aria-label": "Row " + (r + 1) + ", column " + (c + 1)
+          });
+          if (interactive) {
+            (function (rr, cc, btn) {
+              btn.addEventListener("click", function () { placeTtt(rr, cc); });
+            })(r, c, button);
+          }
+          board.append(button);
+        }
+      }
+      return board;
+    }
+
+    function paintTtt() {
+      var player = currentPlayer();
+      var banner = document.getElementById("banner-text");
+      if (banner && ui.screen === "ttt") {
+        banner.replaceChildren();
+        banner.append(makeStone(player.team, true), document.createTextNode(" " + teamName(player.team) + " " + player.number + ", your move!"));
+      }
+      var round = document.getElementById("ttt-round");
+      if (round) round.textContent = "Round " + ttt.round + " of 5";
+      var help = document.getElementById("ttt-help");
+      if (help) help.textContent = teamName(player.team) + " team taps an empty square.";
+      var message = document.getElementById("ttt-message");
+      if (message) message.textContent = ttt.message || "";
+      paintTttScore();
+      paintTttDots();
+      paintTttCells();
+    }
+
+    function paintTttScore() {
+      var box = document.getElementById("ttt-score-rows");
+      if (!box) return;
+      box.replaceChildren();
+      for (var t = 0; t < 2; t++) {
+        var row = el("div", { class: "score-row" + (ttt.scores[t] > ttt.scores[1 - t] ? " lead" : "") });
+        var who = el("span", { class: "who" });
+        who.append(makeStone(t, true), el("span", { text: teamName(t) }));
+        row.append(who, el("span", { class: "score-num", text: String(ttt.scores[t]) }));
+        box.append(row);
+      }
+    }
+
+    function paintTttDots() {
+      var box = document.getElementById("ttt-dots");
+      if (!box) return;
+      box.replaceChildren();
+      for (var i = 0; i < 5; i++) {
+        var dot = el("span", { class: "round-dot", text: String(i + 1) });
+        if (i < ttt.roundWins.length) {
+          var winner = ttt.roundWins[i];
+          dot.classList.add("won-" + winner);
+          dot.textContent = theme().teams[winner].short;
+        } else if (i === ttt.roundWins.length && !ttt.matchOver) {
+          dot.classList.add("now");
+        }
+        box.append(dot);
+      }
+    }
+
+    function paintTttCells() {
+      var winSet = {};
+      if (ttt.over && ttt.over.cells) {
+        ttt.over.cells.forEach(function (cell) { winSet[cell[0] + "," + cell[1]] = true; });
+      }
+      document.querySelectorAll(".ttt-cell").forEach(function (button) {
+        var r = Number(button.dataset.r);
+        var c = Number(button.dataset.c);
+        var team = ttt.board[r][c];
+        button.classList.toggle("win-cell", !!winSet[r + "," + c]);
+        button.classList.toggle("last", !!(ttt.last && ttt.last.r === r && ttt.last.c === c && team != null));
+        button.replaceChildren();
+        if (team != null) button.append(tttMarkNode(team));
+      });
+      var board = document.getElementById("ttt-board");
+      if (!board) return;
+      var old = board.querySelector(".win-line");
+      if (old) old.remove();
+      if (ttt.over && ttt.over.cells) board.append(winLineSvg(ttt.over.cells));
+    }
+
+    function winLineSvg(cells) {
+      var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "win-line");
+      svg.setAttribute("viewBox", "0 0 3 3");
+      svg.setAttribute("aria-hidden", "true");
+      var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", String(cells[0][1] + 0.5));
+      line.setAttribute("y1", String(cells[0][0] + 0.5));
+      line.setAttribute("x2", String(cells[2][1] + 0.5));
+      line.setAttribute("y2", String(cells[2][0] + 0.5));
+      line.setAttribute("stroke", "#8d3048");
+      line.setAttribute("stroke-width", "0.12");
+      line.setAttribute("stroke-linecap", "round");
+      svg.append(line);
+      return svg;
+    }
+
+    function placeTtt(r, c) {
+      if (ui.screen !== "ttt" || ttt.over || ttt.drawn || ttt.matchOver) return;
+      if (ttt.board[r][c] != null) {
+        ttt.message = "That square is taken.";
+        paintTtt();
+        return;
+      }
+      var s = sess();
+      var player = FIR.queuePlayer(s.queueIndex, s.teamSize);
+      ttt.board[r][c] = player.team;
+      ttt.last = { r: r, c: c };
+      ttt.history.push({ r: r, c: c, q: s.queueIndex, team: player.team, number: player.number });
+      s.queueIndex += 1;
+      ttt.message = "";
+      var win = TTT.winner(ttt.board);
+      if (win) {
+        ttt.over = win;
+        ttt.scores[win.team] += 1;
+        ttt.roundWins.push(win.team);
+        ttt.matchOver = TTT.matchWinner(ttt.scores) != null;
+        showScreen("ttt-win");
+        return;
+      }
+      if (TTT.isDraw(ttt.board)) {
+        ttt.drawn = true;
+        ttt.message = "Drawn round. It does not count.";
+        showScreen("ttt-win");
+        return;
+      }
+      paintTtt();
+    }
+
+    function undoTtt() {
+      var last = ttt.history.pop();
+      if (!last) {
+        ttt.message = "Nothing to undo.";
+        if (ui.screen === "ttt") paintTtt();
+        return;
+      }
+      var s = sess();
+      s.queueIndex = last.q;
+      ttt.board[last.r][last.c] = null;
+      ttt.last = ttt.history.length ? { r: ttt.history[ttt.history.length - 1].r, c: ttt.history[ttt.history.length - 1].c } : null;
+      if (ttt.over) {
+        ttt.scores[ttt.over.team] = Math.max(0, ttt.scores[ttt.over.team] - 1);
+        ttt.roundWins.pop();
+      }
+      ttt.over = null;
+      ttt.matchOver = false;
+      ttt.drawn = false;
+      ttt.message = "Undone.";
+      if (ui.screen !== "ttt") showScreen("ttt");
+      else paintTtt();
+    }
+
+    function nextTttRound() {
+      ttt.board = TTT.emptyBoard();
+      ttt.history = [];
+      ttt.last = null;
+      ttt.over = null;
+      ttt.drawn = false;
+      ttt.message = "";
+      if (!ttt.matchOver) {
+        ttt.round = ttt.roundWins.length + 1;
+        ttt.starter = 1 - ttt.starter;
+      }
+      showScreen("ttt");
+    }
+
+    function renderTttWin(root) {
+      var copy = el("div", { class: "win-copy" });
+      var heading;
+      var sub;
+      if (ttt.drawn) {
+        heading = "Drawn round.";
+        sub = "A drawn round does not count. Play it again.";
+      } else {
+        heading = teamName(ttt.over.team) + " wins the round!";
+        sub = "Three in a row, " + ttt.over.name + ".";
+      }
+      var head = el("div", { class: "ttt-win-head" });
+      if (!ttt.drawn) head.append(makeStone(ttt.over.team, false));
+      var title = el("h1", { class: "calm-win" });
+      if (!ttt.drawn) {
+        title.append(document.createTextNode(teamName(ttt.over.team) + " wins"));
+        title.append(el("br"));
+        title.append(document.createTextNode("the round!"));
+      } else {
+        title.textContent = heading;
+      }
+      head.append(title);
+      copy.append(head);
+      copy.append(el("p", { class: "win-sub", text: sub }));
+      var scores = el("div", { class: "win-score" });
+      for (var t = 0; t < 2; t++) {
+        var row = el("div", { class: "score-row" });
+        var who = el("span", { class: "who" });
+        who.append(makeStone(t, true), el("span", { text: teamName(t) }));
+        row.append(who, el("span", { class: "score-num", text: String(ttt.scores[t]) }));
+        scores.append(row);
+      }
+      copy.append(scores);
+      if (ttt.matchOver) {
+        copy.append(el("p", { class: "match-note", text: teamName(TTT.matchWinner(ttt.scores)) + " wins the match, best of 5." }));
+      }
+      var actions = el("div", { class: "win-actions" });
+      if (ttt.drawn) {
+        var againRound = el("button", { class: "primary xl", type: "button", id: "next-round", text: "Play the round again" });
+        againRound.addEventListener("click", function () {
+          ttt.board = TTT.emptyBoard();
+          ttt.history = [];
+          ttt.last = null;
+          ttt.drawn = false;
+          ttt.message = "";
+          showScreen("ttt");
+        });
+        actions.append(againRound);
+      } else if (ttt.matchOver) {
+        var playAgain = el("button", { class: "primary xl", type: "button", id: "play-again", text: "Play again" });
+        playAgain.addEventListener("click", startTttMatch);
+        actions.append(playAgain);
+      } else {
+        var next = el("button", { class: "primary xl", type: "button", id: "next-round", text: "Next round" });
+        next.addEventListener("click", nextTttRound);
+        actions.append(next);
+      }
+      actions.append(pickerButton());
+      var home = el("button", { class: "secondary xl", type: "button", id: "home", text: "Home" });
+      home.addEventListener("click", function () { showScreen("start"); });
+      actions.append(home);
+      copy.append(actions);
+      var wrap = el("div", { class: "ttt-board-wrap" });
+      wrap.append(buildTttBoard(false));
+      root.append(el("main", { class: "ttt-win" }, copy, wrap));
+      paintTttCells();
+    }
+
+    function blankRummy() {
+      return {
+        bag: [],
+        racks: [[], []],
+        table: [],
+        pending: [],
+        selected: null,
+        snapshot: null,
+        hintOn: false,
+        hint: null,
+        over: null,
+        message: "",
+        played: false
+      };
+    }
+
+    var rummy = blankRummy();
+
+    function cloneRummyState() {
+      return {
+        bag: RUMMY.cloneTiles(rummy.bag),
+        racks: [RUMMY.cloneTiles(rummy.racks[0]), RUMMY.cloneTiles(rummy.racks[1])],
+        table: rummy.table.map(function (meld) { return RUMMY.cloneTiles(meld); }),
+        pending: rummy.pending.map(function (meld) { return RUMMY.cloneTiles(meld); })
+      };
+    }
+
+    function restoreRummyState(snap) {
+      rummy.bag = RUMMY.cloneTiles(snap.bag);
+      rummy.racks = [RUMMY.cloneTiles(snap.racks[0]), RUMMY.cloneTiles(snap.racks[1])];
+      rummy.table = snap.table.map(function (meld) { return RUMMY.cloneTiles(meld); });
+      rummy.pending = snap.pending.map(function (meld) { return RUMMY.cloneTiles(meld); });
+      rummy.selected = null;
+      rummy.played = false;
+    }
+
+    function tableChangedFromSnapshot() {
+      if (!rummy.snapshot) return false;
+      return JSON.stringify(rummy.table) !== JSON.stringify(rummy.snapshot.table);
+    }
+
+    function startRummyMatch() {
+      startEverydaySession();
+      var dealt = RUMMY.deal(RUMMY.shuffle(RUMMY.makeDeck()));
+      rummy = blankRummy();
+      rummy.bag = dealt.bag;
+      rummy.racks = [RUMMY.sortTiles(dealt.racks[0]), RUMMY.sortTiles(dealt.racks[1])];
+      rummy.snapshot = cloneRummyState();
+      showScreen("rummy");
+    }
+
+    function currentRummyTeam() {
+      return currentPlayer().team;
+    }
+
+    function findTile(list, id) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+      return -1;
+    }
+
+    function takeSelectedTile() {
+      if (!rummy.selected) return null;
+      var team = currentRummyTeam();
+      var index = findTile(rummy.racks[team], rummy.selected);
+      if (index !== -1) return rummy.racks[team].splice(index, 1)[0];
+      for (var p = 0; p < rummy.pending.length; p++) {
+        index = findTile(rummy.pending[p], rummy.selected);
+        if (index !== -1) {
+          var tile = rummy.pending[p].splice(index, 1)[0];
+          if (!rummy.pending[p].length) rummy.pending.splice(p, 1);
+          return tile;
+        }
+      }
+      return null;
+    }
+
+    function returnTileToRack(tile) {
+      rummy.racks[currentRummyTeam()].push(tile);
+      rummy.racks[currentRummyTeam()] = RUMMY.sortTiles(rummy.racks[currentRummyTeam()]);
+    }
+
+    function renderRummy(root) {
+      var screen = el("main", { class: "rummy-game" });
+      var banner = el("header", { class: "banner" });
+      banner.append(el("h1", { id: "banner-text", role: "status", "aria-live": "polite" }));
+      var sideHead = el("div", { class: "banner-side" });
+      sideHead.append(fullButton("on-dark"));
+      banner.append(sideHead);
+
+      var table = el("section", { class: "rummy-table" });
+      var head = el("div", { class: "table-head" });
+      head.append(el("h2", { text: "Table" }));
+      head.append(el("p", { class: "table-help", text: "Runs: same colour, in order. Groups: same number, different colours." }));
+      table.append(head);
+      table.append(el("div", { class: "meld-row", id: "meld-row" }));
+      table.append(el("p", { class: "rummy-message", id: "rummy-message", role: "status" }));
+
+      var side = el("aside", { class: "rummy-side" });
+      side.append(el("div", { class: "bag-card", id: "bag-card" }));
+      var draw = el("button", { class: "primary", type: "button", id: "draw-tile", text: "Draw tile" });
+      draw.addEventListener("click", drawRummy);
+      var done = el("button", { type: "button", id: "done-turn", text: "Done" });
+      done.addEventListener("click", doneRummy);
+      var undoBtn = el("button", { type: "button", id: "undo", text: "Undo" });
+      undoBtn.addEventListener("click", undoRummy);
+      var hint = el("button", { class: "hint-btn", type: "button", id: "show-hint", text: "Show a hint" });
+      hint.addEventListener("click", function () {
+        rummy.hintOn = !rummy.hintOn;
+        paintRummy();
+      });
+      var home = el("button", { type: "button", id: "home", text: "Home" });
+      home.addEventListener("click", function () { showScreen("start"); });
+      side.append(draw, done, undoBtn, hint, home);
+
+      var racks = el("div", { class: "rummy-racks", id: "rummy-racks" });
+      screen.append(banner, table, side, racks);
+      root.append(screen);
+      paintRummy();
+    }
+
+    function paintRummy() {
+      var player = currentPlayer();
+      var banner = document.getElementById("banner-text");
+      if (banner) {
+        banner.replaceChildren();
+        banner.append(makeStone(player.team, true), document.createTextNode(" " + teamName(player.team) + " " + player.number + ", your turn"));
+      }
+      var bag = document.getElementById("bag-card");
+      if (bag) {
+        bag.replaceChildren();
+        bag.append(el("div", { class: "bag-stack" }));
+        var copy = el("div");
+        copy.append(el("div", { class: "bag-count", text: String(rummy.bag.length) }));
+        copy.append(el("div", { class: "bag-label", text: "tiles left in the bag" }));
+        bag.append(copy);
+      }
+      var hintBtn = document.getElementById("show-hint");
+      if (hintBtn) {
+        hintBtn.textContent = "Show a hint";
+        hintBtn.setAttribute("aria-pressed", rummy.hintOn ? "true" : "false");
+      }
+      var draw = document.getElementById("draw-tile");
+      if (draw) draw.disabled = rummy.played || rummy.bag.length === 0;
+      var message = document.getElementById("rummy-message");
+      if (message) message.textContent = rummy.message || "";
+      rummy.hint = rummy.hintOn ? RUMMY.findHint(rummy.racks[player.team], rummy.table) : null;
+      paintMelds();
+      paintRacks();
+    }
+
+    function hintIds() {
+      var ids = {};
+      if (rummy.hint) rummy.hint.tiles.forEach(function (tile) { ids[tile.id] = true; });
+      return ids;
+    }
+
+    function paintMelds() {
+      var row = document.getElementById("meld-row");
+      if (!row) return;
+      row.replaceChildren();
+      var hints = hintIds();
+      rummy.table.forEach(function (meld, index) {
+        var box = el("div", { class: "meld", "data-meld": String(index) });
+        if (rummy.hint && rummy.hint.kind === "add" && rummy.hint.meldIndex === index) box.classList.add("hint");
+        meld.forEach(function (tile) {
+          var button = makeTileButton(tile);
+          if (hints[tile.id]) button.classList.add("hint");
+          box.append(button);
+        });
+        box.addEventListener("click", function () { onMeldTap(index, false); });
+        row.append(box);
+      });
+      rummy.pending.forEach(function (meld, index) {
+        var box = el("div", { class: "meld pending", "data-pending": String(index) });
+        meld.forEach(function (tile) {
+          var button = makeTileButton(tile, "from-rack");
+          button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            if (rummy.selected) onMeldTap(index, true);
+            else returnPendingTile(index, tile.id);
+          });
+          box.append(button);
+        });
+        box.addEventListener("click", function () { onMeldTap(index, true); });
+        row.append(box);
+      });
+      var fresh = el("button", { class: "new-meld", type: "button", id: "new-meld", text: "New meld" });
+      if (rummy.hint && rummy.hint.kind !== "add") fresh.classList.add("hint");
+      fresh.addEventListener("click", onNewMeld);
+      row.append(fresh);
+    }
+
+    function paintRacks() {
+      var box = document.getElementById("rummy-racks");
+      if (!box) return;
+      box.replaceChildren();
+      var player = currentPlayer();
+      var hints = hintIds();
+      for (var t = 0; t < 2; t++) {
+        var rack = el("section", { class: "rack" + (player.team === t ? " playing" : "") });
+        var head = el("div", { class: "rack-head" });
+        var who = el("div", { class: "who" });
+        who.append(makeStone(t, true), el("span", { text: teamName(t) + " team  " + rummy.racks[t].length + " tiles" }));
+        head.append(who);
+        if (player.team === t) head.append(el("span", { class: "playing-now", text: "Playing now" }));
+        rack.append(head);
+        var tiles = el("div", { class: "rack-tiles" });
+        RUMMY.sortTiles(rummy.racks[t]).forEach(function (tile) {
+          var button = makeTileButton(tile, player.team === t ? "from-rack" : "");
+          if (rummy.selected === tile.id) button.classList.add("selected");
+          if (hints[tile.id]) button.classList.add("hint");
+          if (player.team === t) {
+            (function (id) {
+              button.addEventListener("click", function () { selectRackTile(id); });
+            })(tile.id);
+          } else {
+            button.setAttribute("aria-disabled", "true");
+            button.tabIndex = -1;
+          }
+          tiles.append(button);
+        });
+        rack.append(tiles);
+        if (player.team === t && rummy.hintOn) {
+          rack.append(el("p", { class: "rack-hint", text: rummy.hint ? rummy.hint.text : "Hint: no play just now. Draw a tile." }));
+        }
+        box.append(rack);
+      }
+    }
+
+    function selectRackTile(id) {
+      rummy.selected = rummy.selected === id ? null : id;
+      rummy.message = rummy.selected ? "Now tap a meld, or New meld." : "";
+      paintRummy();
+    }
+
+    function onNewMeld() {
+      if (!rummy.selected) {
+        rummy.message = "Tap a tile on your rack first.";
+        paintRummy();
+        return;
+      }
+      var tile = takeSelectedTile();
+      if (!tile) {
+        rummy.message = "Tap a tile on your rack first.";
+        paintRummy();
+        return;
+      }
+      rummy.pending.push([tile]);
+      rummy.selected = null;
+      rummy.played = true;
+      rummy.message = "";
+      paintRummy();
+    }
+
+    function onMeldTap(index, pending) {
+      if (!rummy.selected) {
+        rummy.message = "Tap a tile on your rack first.";
+        paintRummy();
+        return;
+      }
+      var tile = takeSelectedTile();
+      if (!tile) return;
+      if (pending) {
+        rummy.pending[index].push(tile);
+      } else {
+        var next = RUMMY.addTile(rummy.table[index], tile);
+        if (!next) {
+          returnTileToRack(tile);
+          rummy.selected = tile.id;
+          rummy.message = "That tile does not fit this set.";
+          paintRummy();
+          return;
+        }
+        rummy.table[index] = next;
+      }
+      rummy.selected = null;
+      rummy.played = true;
+      rummy.message = "";
+      paintRummy();
+    }
+
+    function returnPendingTile(index, id) {
+      var tileIndex = findTile(rummy.pending[index], id);
+      if (tileIndex === -1) return;
+      var tile = rummy.pending[index].splice(tileIndex, 1)[0];
+      if (!rummy.pending[index].length) rummy.pending.splice(index, 1);
+      returnTileToRack(tile);
+      rummy.played = rummy.pending.length > 0 || tableChangedFromSnapshot();
+      rummy.selected = null;
+      rummy.message = "";
+      paintRummy();
+    }
+
+    function currentTableValid() {
+      if (!RUMMY.tableIsValid(rummy.table)) return false;
+      for (var i = 0; i < rummy.pending.length; i++) {
+        if (!RUMMY.isMeld(rummy.pending[i])) return false;
+      }
+      return true;
+    }
+
+    function finishRummyTurn() {
+      var s = sess();
+      s.queueIndex += 1;
+      rummy.pending = [];
+      rummy.selected = null;
+      rummy.played = false;
+      rummy.snapshot = cloneRummyState();
+      rummy.message = "";
+      if (ui.screen === "rummy") paintRummy();
+    }
+
+    function checkRummyEnd() {
+      var empty = RUMMY.endByEmptyRack(rummy.racks);
+      if (empty) {
+        rummy.over = empty;
+        showScreen("rummy-win");
+        return true;
+      }
+      return false;
+    }
+
+    function doneRummy() {
+      if (!rummy.played) {
+        rummy.message = rummy.bag.length ? "Play tiles, or draw a tile." : "Play tiles, or end the game if the bag is empty.";
+        if (rummy.bag.length === 0) {
+          rummy.over = RUMMY.endByBag(rummy.racks, rummy.bag);
+          showScreen("rummy-win");
+          return;
+        }
+        paintRummy();
+        return;
+      }
+      if (!currentTableValid()) {
+        rummy.message = "Every set on the table must be a run or a group.";
+        paintRummy();
+        return;
+      }
+      rummy.table = rummy.table.concat(rummy.pending.map(function (meld) {
+        return RUMMY.isRun(meld) ? meld.slice().sort(function (a, b) { return a.number - b.number; }) : meld.slice().sort(function (a, b) { return a.colour - b.colour; });
+      }));
+      rummy.pending = [];
+      if (checkRummyEnd()) return;
+      finishRummyTurn();
+    }
+
+    function drawRummy() {
+      if (rummy.played) {
+        rummy.message = "You already played tiles. Tap Done.";
+        paintRummy();
+        return;
+      }
+      if (!rummy.bag.length) {
+        rummy.over = RUMMY.endByBag(rummy.racks, rummy.bag);
+        showScreen("rummy-win");
+        return;
+      }
+      var tile = rummy.bag.pop();
+      rummy.racks[currentRummyTeam()].push(tile);
+      finishRummyTurn();
+    }
+
+    function undoRummy() {
+      if (!rummy.snapshot) return;
+      restoreRummyState(rummy.snapshot);
+      rummy.played = false;
+      rummy.message = "Turn undone.";
+      paintRummy();
+    }
+
+    function renderRummyWin(root) {
+      var copy = el("div", { class: "win-copy" });
+      var heading = "The bag is empty.";
+      var sub = "The racks are equal.";
+      if (rummy.over && rummy.over.winner != null) {
+        heading = teamName(rummy.over.winner) + " wins!";
+        if (rummy.over.reason === "empty") sub = teamName(rummy.over.winner) + " laid the last tile.";
+        else sub = "The bag is empty. " + teamName(rummy.over.winner) + " has the lowest rack total.";
+      } else if (rummy.over && rummy.over.totals) {
+        sub = "Both racks add up to " + rummy.over.totals[0] + ".";
+      }
+      copy.append(el("h1", { class: "calm-win", text: heading }));
+      copy.append(el("p", { class: "win-sub", text: sub }));
+      var scores = el("div", { class: "win-score" });
+      for (var t = 0; t < 2; t++) {
+        var row = el("div", { class: "score-row" });
+        var who = el("span", { class: "who" });
+        who.append(makeStone(t, true), el("span", { text: teamName(t) + "  " + rummy.racks[t].length + " tiles" }));
+        row.append(who, el("span", { class: "score-num", text: String(RUMMY.rackTotal(rummy.racks[t])) }));
+        scores.append(row);
+      }
+      copy.append(scores);
+      var actions = el("div", { class: "win-actions" });
+      var playAgain = el("button", { class: "primary xl", type: "button", id: "play-again", text: "Play again" });
+      playAgain.addEventListener("click", startRummyMatch);
+      var home = el("button", { class: "secondary xl", type: "button", id: "home", text: "Home" });
+      home.addEventListener("click", function () { showScreen("start"); });
+      actions.append(playAgain, pickerButton(), home);
+      copy.append(actions);
+      root.append(el("main", { class: "rummy-win" }, copy));
+    }
 
     showScreen("start");
   })();
