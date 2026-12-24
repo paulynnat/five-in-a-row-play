@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.main{grid-template-columns:270px minmax(0,1fr) 260px}
+.boardwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.arrows{display:grid;grid-template-columns:repeat(7,72px);gap:6px;height:46px;align-items:end;padding-bottom:4px}
+.arrows div{display:grid;place-items:center;height:46px}
+.arrows .hl{background:var(--gold-soft);border-radius:12px 12px 0 0;border:3px solid var(--gold);border-bottom:none}
+.c4{display:grid;grid-template-columns:repeat(7,72px);grid-template-rows:repeat(6,72px);gap:6px;background:linear-gradient(160deg,#6b4a2b,#4e331c);padding:12px;border-radius:18px;border:5px solid #2e1d0f;box-shadow:inset 0 0 0 3px #8a6440}
+.c4 div{border-radius:50%;background:#e6dcc8;box-shadow:inset 0 4px 7px rgba(0,0,0,.45)}
+.c4 div.b{background:#b3262f;box-shadow:inset 0 -3px 6px rgba(255,255,255,.25), inset 0 0 0 3px #741722}
+.c4 div.w{background:#e9f1e6;box-shadow:inset 0 0 0 7px #1f6b3f, inset 0 0 0 12px #e9f1e6, inset 0 0 0 15px #1f6b3f}
+.c4 div.col{background:#f3e3b8}
+.c4 div.last{outline:5px solid #e0b85a;outline-offset:-5px;box-shadow:inset 0 0 0 9px #3a2614}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:28px;font-weight:700}
+.legend div{display:flex;align-items:center;gap:10px}
+.legend .stone{width:36px;height:36px}
+</style></head><body>
+<div class="screen" id="s"></div>
+
+<script>
+const rows = ['.......','.......','.......','...b...','..bw...','.bwbbw.'];
+const hlCol = 3;
+let arrows = '', cells = '';
+for (let c=0;c<7;c++){
+  const on = c===hlCol;
+  arrows += '<div class="'+(on?'hl':'')+'">' + (on ? '<svg viewBox="0 0 40 40" width="42" height="42"><path d="M20 4 V28 M8 18 L20 31 L32 18" fill="none" stroke="#17303a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</div>';
+}
+for (let r=0;r<6;r++) for (let c=0;c<7;c++){
+  const v = rows[r][c];
+  let cls = v==='b'?'b':v==='w'?'w':'';
+  if (c===hlCol && v==='.') cls += ' col';
+  if (r===3 && c===3) cls += ' last';
+  cells += '<div class="'+cls+'"></div>';
+}
+document.getElementById('s').innerHTML =
+ banner('green',"Green team's turn",'<span class="banner-round">Connect Four, game 3 of 3</span>') +
+ howto('Tap a column to drop a disc. Four in a row wins the game. Best of three.') +
+ '<div class="main">' +
+ '<div class="panel side"><h2>Games won</h2>' + '<div class="score-row"><span class="stone red"></span><span class="score-name">Red</span><span class="score-num">1</span></div><div class="score-row turn"><span class="stone green"></span><span class="score-name">Green</span><span class="score-num">1</span></div>' +
+ '<div class="legend" style="margin-top:8px"><div><span class="stone red"></span>Red discs</div><div><span class="stone green"></span>Green discs</div></div>' +
+ '<div class="legend" style="margin-top:4px"><div><span style="display:inline-block;width:36px;height:36px;border-radius:50%;border:5px solid #b08d4a;background:#e6dcc8"></span>Last disc</div></div>' +
+ '<div class="spacer"></div></div>' +
+ '<div class="boardwrap"><div class="arrows">'+arrows+'</div><div class="c4">'+cells+'</div></div>' +
+ '<div class="panel side"><h2>This turn</h2><p class="small">Green team, tap a column. The arrow shows where the disc will drop.</p><div class="spacer"></div><button>Undo</button><button>New game</button><button>Home</button></div>' +
+ '</div>';
+</script>
+</body></html>

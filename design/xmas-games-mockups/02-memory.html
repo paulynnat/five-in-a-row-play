@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.main{grid-template-columns:270px minmax(0,1fr) 230px}
+.board{display:grid;place-items:center}
+.cards{display:grid;grid-template-columns:repeat(4,166px);grid-template-rows:repeat(3,158px);gap:14px}
+.card{border-radius:14px;border:3px solid var(--ink);display:grid;place-items:center;overflow:hidden;position:relative}
+.card.down{background-color:#8e1f2b}
+.card.up{border:5px solid var(--gold);background:#fff}
+.card.up .photo{width:100%;height:100%}
+.card.won{border:5px solid var(--teal)}
+.card.won .photo{width:100%;height:100%;opacity:.9}
+.card.won .tick{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:700;border:3px solid #fff}
+.pairs{display:grid;grid-template-columns:repeat(6,32px);gap:6px}
+.pairs i{width:32px;height:32px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;background:#fff;font-size:20px;font-weight:700;font-style:normal}
+.pairs i.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+</style></head><body>
+<div class="screen" id="s"></div>
+
+<script>
+const down='<div class="card down batik"></div>';
+const up=(k)=>'<div class="card up">'+img(k)+'</div>';
+const won=(k)=>'<div class="card won">'+img(k)+'<span class="tick">✓</span></div>';
+const cells=[down, up('bangkit'), down, down,  down, down, won('hdbtree'), down,  down, up('bangkit'), won('hdbtree'), down];
+document.getElementById('s').innerHTML =
+ banner('red',"Red team's turn",'<span class="banner-round">Memory match</span>') +
+ howto('Turn over two cards. A matching pair stays, and that team plays again.') +
+ '<div class="main">' +
+ '<div class="panel side"><h2>Score</h2>' +
+ '<div class="score-row turn"><span class="stone red"></span><span class="score-name">Red</span><span class="score-num">2</span></div>' +
+ '<div class="score-row"><span class="stone green"></span><span class="score-name">Green</span><span class="score-num">1</span></div>' +
+ '<p class="small" style="margin-top:6px">Pairs found<br>1 of 6</p><div class="pairs"><i class="on">✓</i><i></i><i></i><i></i><i></i><i></i></div>' +
+ '<div class="spacer"></div></div>' +
+ '<div class="board"><div class="cards">'+cells.join('')+'</div></div>' +
+ '<div class="panel side"><h2>This turn</h2><p class="small">Red team, turn over two cards.</p><div class="spacer"></div><button class="xl">New game</button><button class="xl">Home</button></div>' +
+ '</div>';
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.main{grid-template-columns:minmax(0,1fr) 270px}
+.play{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;min-height:0}
+.sound{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--paper);border:3px solid var(--ink);border-radius:18px}
+.bigplay{width:210px;height:210px;border-radius:50%;background:var(--teal);border:6px solid var(--teal-deep);display:grid;place-items:center;box-shadow:0 7px 0 #0d2a2d}
+.sound .lbl{font-size:36px;font-weight:700;font-family:"Lora","Liberation Serif",serif}
+.sound .sub{font-size:28px;font-weight:600;text-align:center;color:var(--muted)}
+.play>*{min-width:0}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.ch{background:var(--paper);border:4px solid var(--ink);border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;min-height:0}
+.ch .photo{width:100%;flex:1;min-height:0;border-radius:12px;border:2px solid #c9c2b2}
+.ch .nm{font-size:32px;font-weight:700}
+.rounds{display:grid;grid-template-columns:repeat(4,48px);gap:10px}
+.rounds i{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:700}
+.rounds i.b{background:#9e2330;color:#fff;border-color:#741722}
+.rounds i.w{background:#fffdf8;color:#1f4a33;border:5px solid #1f4a33}
+.rounds i.now{background:var(--gold-soft);border:5px solid var(--teal)}
+</style></head><body>
+<div class="screen" id="s"></div>
+
+<script>
+const speaker='<svg viewBox="0 0 100 100" width="130" height="130"><path d="M14 38 H32 L58 16 V84 L32 62 H14 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round"/><path d="M68 34 Q80 50 68 66 M78 22 Q98 50 78 78" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/></svg>';
+const ch=(k,n)=>'<button class="ch">'+img(k)+'<span class="nm">'+n+'</span></button>';
+document.getElementById('s').innerHTML =
+ banner('red',"Red team's turn",'<span class="banner-round">Guess the sound, sound 4 of 8</span>') +
+ howto('Listen to the sound, then tap the picture that makes it.') +
+ '<div class="main"><div class="play">' +
+ '<div class="sound"><div class="bigplay">'+speaker+'</div><div class="lbl">Play sound</div><div class="sub">Tap to hear it again</div></div>' +
+ '<div class="choices">'+ch('kopipull2','Kopi being pulled')+ch('rooster','Rooster')+ch('zincroof','Rain on a zinc roof')+'</div>' +
+ '</div>' +
+ '<div class="panel side"><h2>Score</h2>' + '<div class="score-row turn"><span class="stone red"></span><span class="score-name">Red</span><span class="score-num">2</span></div><div class="score-row"><span class="stone green"></span><span class="score-name">Green</span><span class="score-num">1</span></div>' +
+ '<p class="small" style="margin-top:6px">Sounds played</p><div class="rounds"><i class="b">R</i><i class="w">G</i><i class="b">R</i><i class="now"></i><i></i><i></i><i></i><i></i></div>' +
+ '<div class="spacer"></div><button>Home</button></div></div>';
+</script>
+</body></html>

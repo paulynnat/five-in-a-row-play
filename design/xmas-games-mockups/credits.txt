@@ -1,0 +1,53 @@
+Image credits: Christmas Commons, Games Day (Thursday 31 December 2026), InterGen Commons games
+=======================================================================================
+
+All pictures in these mock-ups were generated with an AI image generator
+(photo-realistic style). No photographs were downloaded from Wikimedia
+Commons, Unsplash, Pexels or any other photo library, so there are no
+third-party photo licences to record.
+
+No real or identifiable people appear. No trademarked logos or brand
+names appear. The pictures are illustrative and are not claimed to be
+historically exact.
+
+Generated pictures (file in img/, used on):
+- bangkit.jpg          Kuih bangkit on a vintage plate. Memory match, Memory menu tile.
+- hdbtree.jpg          Christmas tree in an HDB void deck. Memory match.
+- tingkat.jpg          Tingkat tiffin carrier. Spare for Memory match (face-down cards).
+- trishaw.jpg          Trishaw. Memory match (menu tile), spare.
+- kampung.jpg          Kampung house on stilts. Spare.
+- ondeh.jpg            Onde-ondeh on a plate. Spare.
+- starlantern.jpg      Red and gold paper star lantern. Spare for Memory match.
+- kopi.jpg             Kopi cup and saucer. Spare (replaced on screens by the kopi pull).
+- kopipull.jpg         First kopi-pull attempt. Spare, not used.
+- kopipull2.jpg        Kopi pulled from a mug held high into a mug below. Guess the sound.
+- pulling.jpg          Kopi poured from a metal jug. Spare, not used.
+- rooster.jpg          Rooster. Guess the sound, menu tile.
+- zincroof.jpg         Rain on a corrugated zinc roof. Guess the sound.
+- bell.jpg             Bicycle bell. Spare (trishaw bell sound).
+- churchbell.jpg       Church bell in a stone arch. Spare for an optional church-bell sound.
+- shophouse-xmas.jpg   Shophouse street decorated for Christmas. Spot the difference (left), menu tile.
+- shophouse-xmas-b.jpg The same street edited with six differences. Spot the difference (right), menu tile.
+- shophouse.jpg,
+  shophouse-b.jpg      Everyday shophouse street from v2. Spare, not used.
+- orchard.jpg          Orchard Road-style Christmas light-up at night. Picture reveal, menu tile.
+- hawker.jpg           Hawker stall. Spare, not used in the Christmas set.
+- rediffusion.jpg      Rediffusion-style wired radio speaker. Then and Now, menu tile.
+- rotary.jpg           Rotary dial telephone. Then and Now.
+- mobile.jpg           Mobile phone. Then and Now, menu tile.
+- smartphone.jpg       Smartphone. Then and Now.
+- lamp.jpg             Kerosene lamp. Then and Now.
+- led.jpg              LED bulb. Then and Now.
+- abacus.jpg           Wooden abacus. Then and Now.
+- calculator.jpg       Desktop calculator. Then and Now.
+
+Drawn in the mock-ups themselves (CSS/SVG, no image file):
+- Memory card backs: deep red with a muted-gold diamond lattice and small gold stars.
+- Banner: evergreen green with a small gold fairy-light garland along the bottom edge.
+- Menu: holly sprig beside the title and a red, green and gold striped rule.
+- Team markers: Red team = solid red disc with a white "R"; Green team = cream disc with a green ring and a green "G".
+- Connect Four discs: Red = solid red; Green = cream with a green double ring.
+- Tic-tac-toe: solid red X for the Red team, green ring O for the Green team.
+- Wooden Connect Four board, speaker icon, arrows.
+
+Fonts: Lora (headings) and Merriweather Sans (body), both open-licence Google Fonts.

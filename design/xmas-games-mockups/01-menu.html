@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.start{padding:12px 36px 18px;display:flex;flex-direction:column;height:720px}
+.start-main{width:100%;margin:auto;display:flex;flex-direction:column;gap:14px}
+.title{font-size:50px;color:#1f4a33;font-weight:700;line-height:1.05;font-family:"Lora","Liberation Serif",serif}
+.lede{font-size:28px}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.tile{grid-column:span 2;min-height:236px;text-align:center;padding:10px 10px 12px;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:20px;border:4px solid var(--teal)}
+.tile:nth-child(5){grid-column:2 / span 2}
+.tile.keep{border-color:var(--ink)}
+.pic{width:100%;height:160px;display:grid;place-items:center;border-radius:12px;overflow:hidden}
+.pic .photo{width:100%;height:100%}
+.name{font-size:32px;font-weight:700;line-height:1.1;font-family:"Lora","Liberation Serif",serif}
+.ttt{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);background:#fff;border:3px solid var(--ink);border-radius:6px}
+.ttt div{border:2px solid var(--ink);display:grid;place-items:center}
+.mem{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,70px);gap:6px}
+.mem div{border-radius:6px;border:2px solid var(--ink);overflow:hidden}
+.spot{display:flex;gap:8px}
+.spot .photo{width:100px;height:130px;display:block;border:3px solid var(--ink);border-radius:8px}
+.snd{display:flex;align-items:center;gap:14px}
+.spk{width:110px;height:110px;border-radius:50%;background:var(--teal);display:grid;place-items:center}
+.snd .ph{width:110px;height:130px;border-radius:8px;border:3px solid var(--ink)}
+.c4{display:grid;grid-template-columns:repeat(5,28px);grid-template-rows:repeat(4,28px);gap:4px;background:#4a3324;padding:8px;border-radius:8px;border:3px solid var(--ink)}
+.c4 i{border-radius:50%;background:#d9cbb2;display:block}
+.c4 i.b{background:#b3262f}
+.c4 i.w{background:#e9f1e6;box-shadow:inset 0 0 0 4px #1f6b3f}
+.rev{position:relative;width:200px;height:150px;border:3px solid var(--ink);border-radius:8px;overflow:hidden}
+.rev .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.rev .tiles i{background:#c8d0cf;border:1.5px solid var(--ink)}
+.rev .tiles i.o{visibility:hidden}
+.tn{display:flex;align-items:center;gap:8px}
+.tn .it{width:90px;height:120px;border-radius:8px;border:3px solid var(--ink)}
+.titlewrap{display:flex;align-items:baseline;gap:22px}
+.title .dot{color:#b08d4a}
+.date{font-size:28px;font-weight:700;color:#741722;white-space:nowrap}
+.holly{display:inline-block;vertical-align:-6px;margin-right:12px}
+.start-main{gap:10px}
+.festive-rule{height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#1f4a33 0 36px,#b08d4a 36px 42px,#9e2330 42px 78px,#b08d4a 78px 84px)}
+</style></head><body>
+<div class="start">
+  <div class="topbar"><button>Home</button><button>Full screen</button></div>
+  <div class="start-main">
+    <div><div class="titlewrap"><h1 class="title"><svg class="holly" width="64" height="48" viewBox="0 0 64 48"><path d="M32 44 C30 34 30 26 32 18" stroke="#5a3a22" stroke-width="3" fill="none"/><path d="M31 22 C20 20 10 14 6 6 C14 4 22 8 28 14 C24 6 30 0 36 2 C40 6 37 14 32 20 Z" fill="#1f4a33"/><path d="M32 22 C42 18 52 14 58 6 C52 2 42 6 36 12" fill="#2c6244"/><circle cx="30" cy="22" r="4.5" fill="#9e2330"/><circle cx="36" cy="24" r="4.5" fill="#9e2330"/><circle cx="33" cy="28" r="4.5" fill="#b3262f"/></svg>Christmas Commons <span class="dot">·</span> Games Day</h1><p class="date">31 December 2026</p></div><p class="lede">Choose a game. Tap a picture to start. Two teams, Red and Green.</p></div>
+    <div class="festive-rule"></div><div class="grid" id="g"></div>
+  </div>
+</div>
+
+<script>
+const X='<svg viewBox="0 0 100 100" width="32" height="32"><path d="M20 20 L80 80 M80 20 L20 80" stroke="#b3262f" stroke-width="16" stroke-linecap="round"/></svg>';
+const O='<div style="width:30px;height:30px;border-radius:50%;border:6px solid #1f6b3f"></div>';
+const back='<div class="batik" style="width:100%;height:100%"></div>';
+const tiles=[
+ ['keep','<div class="ttt"><div>'+X+'</div><div>'+O+'</div><div></div><div></div><div>'+X+'</div><div>'+O+'</div><div></div><div></div><div>'+X+'</div></div>','Tic-tac-toe'],
+ ['','<div class="mem"><div class="bk"></div>'+img('bangkit')+'<div class="bk"></div>'+img('trishaw')+'<div class="bk"></div>'+img('bangkit')+'</div>','Memory match'],
+ ['','<div class="spot">'+img('shophouse-xmas','background-position:60% center')+''+img('shophouse-xmas-b','background-position:60% center')+'</div>','Spot the difference'],
+ ['','<div class="snd"><div class="spk"><svg viewBox="0 0 100 100" width="70" height="70"><path d="M18 38 H34 L56 20 V80 L34 62 H18 Z" fill="#fffaf0"/><path d="M66 34 Q76 50 66 66 M76 24 Q92 50 76 76" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/></svg></div>'+img('rooster','width:110px;height:130px;border-radius:8px;border:3px solid var(--ink)')+'</div>','Guess the sound'],
+ ['','<div class="c4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="w"></i><i class="b"></i><i></i><i></i><i class="b"></i><i class="b"></i><i class="w"></i><i class="w"></i></div>','Connect Four'],
+ ['','<div class="rev">'+img('orchard','position:absolute;inset:0')+'<div class="tiles">'+Array.from({length:16},(_,i)=>'<i class="'+([5,6,9,10].includes(i)?'o':'')+'"></i>').join('')+'</div></div>','Picture reveal'],
+ ['','<div class="tn">'+img('rediffusion','width:90px;height:120px;border-radius:8px;border:3px solid var(--ink)')+'<svg width="44" height="40" viewBox="0 0 44 40"><path d="M4 20 H36 M26 8 L38 20 L26 32" fill="none" stroke="#1f4a33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'+img('mobile','width:90px;height:120px;border-radius:8px;border:3px solid var(--ink)')+'</div>','Then and Now'],
+];
+document.getElementById('g').innerHTML=tiles.map(([c,p,n])=>'<button class="tile '+c+'"><div class="pic">'+p+'</div><span class="name">'+n+'</span></button>').join('');
+</script>
+</body></html>

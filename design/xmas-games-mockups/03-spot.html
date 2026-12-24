@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.main{grid-template-columns:minmax(0,1fr) 290px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center}
+.pic{position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;aspect-ratio:1152/864}
+.pic .photo{position:absolute;inset:0}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.left-count{display:flex;align-items:baseline;gap:12px}
+.left-count b{font-size:84px;font-weight:700;line-height:1;font-family:"Lora","Liberation Serif",serif}
+.marks{display:grid;grid-template-columns:repeat(6,30px);gap:8px}
+.marks i{width:30px;height:30px;border-radius:50%;border:5px solid #b3261e;display:grid;place-items:center;font-style:normal;font-size:18px;font-weight:700;color:#b3261e}
+.marks i.off{border:4px dashed #6b7679}
+</style></head><body>
+<div class="screen" id="s"></div>
+
+<script>
+// positions in % of image width/height
+const diffs=[[16,12,13,10],[17,75,9,9],[84,66,8,12],[52,35,13,26],[78,55,12,8],[16,27,5,13]];
+const found=[0,1,2];
+const rings='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+found.map(i=>{const [x,y,rx,ry]=diffs[i];return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#fff" stroke-width="9" vector-effect="non-scaling-stroke"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#b3261e" stroke-width="5" vector-effect="non-scaling-stroke"/>'}).join('')+'</svg>';
+const pic=(k)=>'<div class="pic">'+img(k,'')+rings+'</div>';
+document.getElementById('s').innerHTML =
+ banner('green',"Green team's turn",'<span class="banner-round">Spot the difference</span>') +
+ howto('Take turns to tap a difference. Each one found is circled and scores a point.') +
+ '<div class="main"><div class="pics">'+pic('shophouse-xmas')+pic('shophouse-xmas-b')+'</div>' +
+ '<div class="panel side"><h2>Differences left</h2><div class="left-count"><b>3</b><span class="small">of 6</span></div>' +
+ '<div class="marks"><i>✓</i><i>✓</i><i>✓</i><i class="off"></i><i class="off"></i><i class="off"></i></div>' +
+ '<h2 style="margin-top:6px">Score</h2>' +
+ '<div class="score-row"><span class="stone red"></span><span class="score-name">Red</span><span class="score-num">1</span></div>' +
+ '<div class="score-row turn"><span class="stone green"></span><span class="score-name">Green</span><span class="score-num">2</span></div>' +
+ '<div class="spacer"></div><button>Home</button></div></div>';
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.main{grid-template-columns:260px minmax(0,1fr) 340px}
+.stage{display:grid;place-items:center;min-width:0;overflow:hidden}
+.frame{position:relative;width:100%;max-height:100%;aspect-ratio:4/3;border:4px solid var(--ink);border-radius:16px;overflow:hidden}
+.frame .photo{position:absolute;inset:0}
+.cover{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
+.cover i{background:#cfd6d3;border:3px solid #5d6b6e;display:block}
+.cover i.open{background:transparent;border-color:transparent}
+.got{display:flex;flex-direction:column;gap:12px}
+.got button{min-height:88px;font-size:32px;display:flex;align-items:center;justify-content:center;gap:14px;border-width:4px}
+.got .stone{width:46px;height:46px}
+.reveal{min-height:88px;font-size:32px;border-width:4px}
+.pics-left{display:flex;gap:8px}
+.pics-left i{width:32px;height:32px;border-radius:8px;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;font-style:normal;font-size:18px;font-weight:700}
+.pics-left i.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+</style></head><body>
+<div class="screen" id="s"></div>
+
+<script>
+const open = [7,8,13,14,15,19,20,21,25,26,27];
+let tiles='';
+for(let i=0;i<30;i++) tiles += '<i class="'+(open.includes(i)?'open':'')+'"></i>';
+document.getElementById('s').innerHTML =
+ banner('', 'Everyone, look at the picture', '<span class="banner-round">Picture reveal, picture 2 of 6</span>') +
+ howto('The picture opens bit by bit. Call out when you know what it is.') +
+ '<div class="main">' +
+ '<div class="panel side"><h2>Score</h2>' + '<div class="score-row"><span class="stone red"></span><span class="score-name">Red</span><span class="score-num">1</span></div><div class="score-row"><span class="stone green"></span><span class="score-name">Green</span><span class="score-num">0</span></div>' +
+ '<p class="small" style="margin-top:6px">Pictures played</p><div class="pics-left"><i class="on">✓</i><i></i><i></i><i></i><i></i><i></i></div>' +
+ '<div class="spacer"></div><button>Home</button></div>' +
+ '<div class="stage"><div class="frame">'+img('orchard')+'<div class="cover">'+tiles+'</div></div></div>' +
+ '<div class="panel side"><button class="primary reveal">Reveal more</button>' +
+ '<h2 style="margin-top:6px">Which team got it?</h2>' +
+ '<div class="got"><button><span class="stone red"></span>Red</button><button><span class="stone green"></span>Green</button></div>' +
+ '<div class="spacer"></div><button>Show answer</button></div>' +
+ '</div>';
+</script>
+</body></html>

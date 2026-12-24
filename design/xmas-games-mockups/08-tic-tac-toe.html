@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.main{grid-template-columns:270px minmax(0,1fr) 260px}
+.boardwrap{display:flex;align-items:center;justify-content:center}
+.ttt{display:grid;grid-template-columns:repeat(3,142px);grid-template-rows:repeat(3,142px);gap:10px;background:#1f4a33;padding:14px;border-radius:20px;border:5px solid #b08d4a}
+.ttt div{background:#fffdf8;border-radius:12px;display:grid;place-items:center}
+.ttt div.line{background:#f1e4c4;box-shadow:inset 0 0 0 6px #b08d4a}
+.legend{display:flex;flex-direction:column;gap:10px;font-size:28px;font-weight:700}
+.legend div{display:flex;align-items:center;gap:12px}
+</style></head><body>
+<div class="screen" id="s"></div>
+<script>
+const X = '<svg viewBox="0 0 100 100" width="100" height="100"><path d="M20 20 L80 80 M80 20 L20 80" stroke="#9e2330" stroke-width="18" stroke-linecap="round" fill="none"/></svg>';
+const O = '<svg viewBox="0 0 100 100" width="100" height="100"><circle cx="50" cy="50" r="32" stroke="#1f4a33" stroke-width="14" fill="none"/></svg>';
+const cells=['X','O','','','X','O','','',''];
+let g='';
+cells.forEach((v,i)=>{ g += '<div class="'+('')+'">'+(v==='X'?X:v==='O'?O:'')+'</div>'; });
+document.getElementById('s').innerHTML =
+ banner('red',"Red team's turn",'<span class="banner-round">Tic-tac-toe, game 2 of 3</span>') +
+ howto('Take turns to tap an empty square. Three in a row wins. Best of three.') +
+ '<div class="main">' +
+ '<div class="panel side"><h2>Games won</h2><div class="score-row turn"><span class="stone red"></span><span class="score-name">Red</span><span class="score-num">1</span></div><div class="score-row"><span class="stone green"></span><span class="score-name">Green</span><span class="score-num">0</span></div>' +
+ '<div class="legend" style="margin-top:8px"><div>'+X.replace('width="100" height="100"','width="40" height="40"')+'Red: X</div><div>'+O.replace('width="100" height="100"','width="40" height="40"')+'Green: O</div></div>' +
+ '<div class="spacer"></div></div>' +
+ '<div class="boardwrap"><div class="ttt">'+g+'</div></div>' +
+ '<div class="panel side"><h2>This turn</h2><p class="small">Red team, tap an empty square to place your X.</p><div class="spacer"></div><button>Undo</button><button>New game</button><button>Home</button></div>' +
+ '</div>';
+</script>
+</body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="helpers.js"></script><style>
+.main{grid-template-columns:minmax(0,1fr) 270px}
+.tn{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:150px;min-height:0}
+.col{display:grid;grid-template-rows:auto repeat(4,minmax(0,1fr));gap:10px;min-height:0}
+.hd{font-size:32px;font-weight:700;text-align:center;font-family:"Lora","Liberation Serif",serif}
+.item{background:var(--paper);border:4px solid var(--ink);border-radius:16px;display:flex;align-items:center;gap:18px;padding:6px 18px;min-height:0;text-align:left}
+.item .photo{height:calc(100% - 4px);aspect-ratio:1/1;flex:0 0 auto;border-radius:10px;border:2px solid #c9c2b2}
+.item .nm{font-size:30px;font-weight:700;line-height:1.1}
+.item.sel{background:var(--gold-soft);border-color:var(--teal);box-shadow:0 0 0 5px var(--gold)}
+.item.sel .nm::after{content:" (chosen)";font-size:28px;font-weight:600;color:var(--teal)}
+.item.done{border-color:#1f6b45;background:#eef5ef}
+.item.done::after{content:"✓";margin-left:auto;font-size:38px;font-weight:700;color:#1f6b45}
+.lines{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+</style></head><body>
+<div class="screen" id="s"></div>
+
+<script>
+const olds=[['rotary','Rotary phone','done'],['lamp','Kerosene lamp',''],['rediffusion','Rediffusion radio','sel'],['abacus','Abacus','']];
+const news=[['calculator','Calculator',''],['mobile','Mobile phone','done'],['led','LED bulb',''],['smartphone','Smartphone','']];
+const it=([k,n,c])=>'<button class="item '+c+'" data-k="'+k+'">'+img(k)+'<span class="nm">'+n+'</span></button>';
+document.getElementById('s').innerHTML =
+ banner('red',"Red team's turn",'<span class="banner-round">Then and Now</span>') +
+ howto('Tap an old thing, then tap the new thing that does the same job.') +
+ '<div class="main"><div class="tn" id="tn">' +
+ '<div class="col"><div class="hd">Then</div>'+olds.map(it).join('')+'</div>' +
+ '<div class="col"><div class="hd">Now</div>'+news.map(it).join('')+'</div>' +
+ '<svg class="lines" id="ln"></svg></div>' +
+ '<div class="panel side"><h2>Score</h2>' + '<div class="score-row turn"><span class="stone red"></span><span class="score-name">Red</span><span class="score-num">1</span></div><div class="score-row"><span class="stone green"></span><span class="score-name">Green</span><span class="score-num">0</span></div>' +
+ '<p class="small" style="margin-top:6px">Pairs matched<br>1 of 4</p>' +
+ '<div class="spacer"></div><button>Home</button></div></div>';
+window.addEventListener('load',()=>{
+  const tn=document.getElementById('tn').getBoundingClientRect();
+  const a=document.querySelector('[data-k=rotary]').getBoundingClientRect();
+  const b=document.querySelector('[data-k=mobile]').getBoundingClientRect();
+  const x1=a.right-tn.left, y1=a.top+a.height/2-tn.top, x2=b.left-tn.left, y2=b.top+b.height/2-tn.top;
+  document.getElementById('ln').innerHTML='<path d="M'+x1+' '+y1+' C'+(x1+75)+' '+y1+' '+(x2-75)+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="#1b4d52" stroke-width="9" stroke-linecap="round"/><circle cx="'+x1+'" cy="'+y1+'" r="12" fill="#1b4d52"/><circle cx="'+x2+'" cy="'+y2+'" r="12" fill="#1b4d52"/>';
+});
+</script>
+</body></html>
