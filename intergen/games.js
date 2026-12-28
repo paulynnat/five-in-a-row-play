@@ -41,7 +41,7 @@
     { id: "rain", file: "rain", name: "Rain on a zinc roof", pic: "zincroof", wrong: ["rooster", "bell"] },
     { id: "church", file: "church", name: "Church bells", pic: "churchbell", wrong: ["bell", "clock"] },
     { id: "bell", file: "bell", name: "Bicycle bell", pic: "bell", wrong: ["train", "clock"] },
-    { id: "train", file: "train", name: "Train", pic: "train", wrong: ["bird", "rain"] },
+    { id: "train", file: "train", name: "Train", pic: "train", wrong: ["bird", "zincroof"] },
     { id: "bird", file: "bird", name: "Birdsong", pic: "bird", wrong: ["rooster", "churchbell"] },
     { id: "clock", file: "clock", name: "Ticking clock", pic: "clock", wrong: ["bell", "train"] }
   ];
