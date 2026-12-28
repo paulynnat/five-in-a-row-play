@@ -1,5 +1,5 @@
 (function () {
-  var XMAS = globalThis.XMAS;
+  var RULES = globalThis.GAMESDAY_RULES;
   var app = document.getElementById("app");
   var screen = "menu";
   var game = null;
@@ -8,18 +8,33 @@
     { id: "kopi", name: "Kopi" },
     { id: "tingkat", name: "Tingkat" },
     { id: "bangkit", name: "Kuih bangkit" },
-    { id: "hdbtree", name: "Void deck tree" },
+    { id: "ondeh", name: "Ondeh-ondeh" },
     { id: "trishaw", name: "Trishaw" },
-    { id: "starlantern", name: "Star lantern" }
+    { id: "pineapple", name: "Pineapple tarts" }
   ];
   var SPOTS = [
-    { x: 16, y: 12, rx: 13, ry: 10, name: "Clouds in the sky" },
-    { x: 17, y: 75, rx: 9, ry: 9, name: "Bicycle" },
-    { x: 84, y: 66, rx: 8, ry: 12, name: "Christmas tree" },
-    { x: 52, y: 35, rx: 13, ry: 26, name: "Blue shop front" },
-    { x: 78, y: 55, rx: 12, ry: 8, name: "Bunting flags" },
-    { x: 16, y: 27, rx: 5, ry: 13, name: "Street lamp" }
+    { x: 91, y: 8, rx: 6, ry: 7, name: "Moon" },
+    { x: 84, y: 11, rx: 7, ry: 6, name: "Cloud" },
+    { x: 10, y: 28, rx: 6, ry: 8, name: "Lantern" },
+    { x: 56, y: 49, rx: 18, ry: 7, name: "Bunting flags" },
+    { x: 65, y: 68, rx: 7, ry: 6, name: "Gold cloth" },
+    { x: 7, y: 88, rx: 8, ry: 9, name: "Blue pot" }
   ];
+  var WARMUP = [
+    { id: "StPgOXnUhUg", title: "Seated warm-up, teach and demo", short: "Warm-up demo", channel: "SKILLS AND WELLNESS", seconds: 607 },
+    { id: "9DwKlVmHSZQ", title: "Auld Lang Syne", short: "Auld Lang Syne", channel: "Yoga Vista", seconds: 234 },
+    { id: "UIrhrdQL1wM", title: "Dancing Queen", short: "Dancing Queen", channel: "We Keep Moving", seconds: 240 },
+    { id: "GRmBXODw2xU", title: "Mamma Mia", short: "Mamma Mia", channel: "Danspire", seconds: 206 },
+    { id: "HpPtnDbGBVg", title: "Seated chair stretches, cool-down", short: "Cool-down stretch", channel: "Improved Health", seconds: 654 }
+  ];
+  function warmSeconds(through) {
+    var total = 0;
+    for (var i = 0; i <= through; i++) total += WARMUP[i].seconds;
+    return total;
+  }
+  function warmMinutes(seconds) {
+    return Math.round(seconds / 60);
+  }
   var SOUNDS = [
     { id: "kopi", file: "kopi", name: "Kopi being poured", pic: "kopipull2", wrong: ["rooster", "zincroof"] },
     { id: "rooster", file: "rooster", name: "Rooster", pic: "rooster", wrong: ["kopipull2", "churchbell"] },
@@ -32,12 +47,12 @@
   ];
   var PICS = { kopipull2: "Kopi being poured", rooster: "Rooster", zincroof: "Rain on a zinc roof", churchbell: "Church bells", bell: "Bicycle bell", train: "Train", bird: "Birdsong", clock: "Ticking clock" };
   var REVEAL = [
-    { id: "orchard", name: "Orchard Road light-up" },
+    { id: "marinabay", name: "Marina Bay fireworks" },
     { id: "hawker", name: "Hawker noodle stall" },
     { id: "kampung", name: "Kampung house" },
     { id: "trishaw", name: "Trishaw" },
     { id: "kopi", name: "Kopitiam coffee" },
-    { id: "hdbtree", name: "Christmas tree in a void deck" }
+    { id: "voiddeck", name: "HDB void deck" }
   ];
   var THEN = [
     [
@@ -104,7 +119,7 @@
     var side = el("div", { class: "banner-side" });
     if (round) side.append(el("span", { class: "banner-round", text: round }));
     side.append(fullButton(true));
-    return el("header", { class: "banner" }, [el("span", { class: "garland" }), el("span", { class: "lights" }), head, side]);
+    return el("header", { class: "banner" }, [el("span", { class: "sparkle" }), head, side]);
   }
   function howto(text) {
     return el("div", { class: "howto" }, [el("b", { text: "How to play:" }), el("span", { text: text })]);
@@ -132,8 +147,9 @@
   function renderWin(result, again) {
     app.replaceChildren(el("main", { class: "win" }, [
       el("div", { class: "win-card" }, [
+        el("p", { class: "win-kicker", text: "Happy New Year 2027" }),
         el("h1", { text: winnerText(result) }),
-        el("p", { class: "note", text: "Thank you for playing." }),
+        el("p", { class: "note", text: "Thank you for playing. Welcoming 2027 together." }),
         el("div", { class: "win-actions" }, [
           el("button", { class: "primary", type: "button", text: "Play again", onclick: again }),
           homeButton(),
@@ -145,7 +161,8 @@
 
   function renderMenu() {
     var tiles = [
-      ["keep", tttIcon(), "Tic-tac-toe", startTtt],
+      ["keep", warmIcon(), "Chair exercise warm-up", startWarm],
+      ["", tttIcon(), "Tic-tac-toe", startTtt],
       ["", memIcon(), "Memory match", startMemory],
       ["", spotIcon(), "Spot the difference", startSpot],
       ["", soundIcon(), "Guess the sound", startSound],
@@ -160,22 +177,20 @@
         el("span", { class: "name", text: tile[2] })
       ]));
     });
-    var holly = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    holly.setAttribute("class", "holly");
-    holly.setAttribute("width", "64");
-    holly.setAttribute("height", "48");
-    holly.setAttribute("viewBox", "0 0 64 48");
-    holly.innerHTML = '<path d="M32 44 C30 34 30 26 32 18" stroke="#5a3a22" stroke-width="3" fill="none"/><path d="M31 22 C20 20 10 14 6 6 C14 4 22 8 28 14 C24 6 30 0 36 2 C40 6 37 14 32 20 Z" fill="#1f4a33"/><path d="M32 22 C42 18 52 14 58 6 C52 2 42 6 36 12" fill="#2c6244"/><circle cx="30" cy="22" r="4.5" fill="#9e2330"/><circle cx="36" cy="24" r="4.5" fill="#9e2330"/><circle cx="33" cy="28" r="4.5" fill="#b3262f"/>';
-    var title = el("h1", { class: "title" }, [holly, document.createTextNode("Christmas Commons "), el("span", { class: "dot", text: "·" }), document.createTextNode(" Games Day")]);
+    var title = el("h1", { class: "title", text: "New Year's Eve Games Day" });
     app.replaceChildren(el("main", { class: "start" }, [
       el("div", { class: "topbar" }, [homeButton(), fullButton(false)]),
       el("div", { class: "start-main" }, [
-        el("div", { class: "titlewrap" }, [title, el("p", { class: "date", text: "31 December 2026" })]),
-        el("p", { class: "lede", text: "Choose a game. Tap a picture to start. Two teams, Red and Green." }),
-        el("div", { class: "festive-rule" }),
+        el("div", { class: "titlewrap" }, [title, el("p", { class: "date", text: "Thursday 31 December 2026, 10:00 to 11:30 am" })]),
+        el("p", { class: "subtitle", text: "Welcoming 2027 together" }),
+        el("p", { class: "lede", text: "Start with the chair exercise, then choose a game. Two teams, Red and Green." }),
+        el("div", { class: "gold-rule" }),
         grid
       ])
     ]));
+  }
+  function warmIcon() {
+    return el("div", { class: "warm-mini", text: "2027" });
   }
   function tttIcon() {
     var box = el("div", { class: "ttt-mini" });
@@ -186,13 +201,13 @@
   }
   function memIcon() {
     var box = el("div", { class: "mem-mini" });
-    ["bk", "bangkit", "bk", "trishaw", "bk", "bangkit"].forEach(function (id) {
+    ["bk", "pineapple", "bk", "trishaw", "bk", "pineapple"].forEach(function (id) {
       box.append(id === "bk" ? el("div", { class: "bk" }) : photo(id));
     });
     return box;
   }
   function spotIcon() {
-    return el("div", { class: "spot-mini" }, [photo("shophouse-xmas"), photo("shophouse-xmas-b")]);
+    return el("div", { class: "spot-mini" }, [photo("shophouse"), photo("shophouse-b")]);
   }
   function soundIcon() {
     var speaker = el("div", { class: "spk" });
@@ -209,7 +224,7 @@
   function revIcon() {
     var tiles = el("div", { class: "tiles" });
     for (var i = 0; i < 20; i++) tiles.append(el("i", { class: [6, 7, 8, 11, 12, 13].indexOf(i) >= 0 ? "o" : "" }));
-    return el("div", { class: "rev-mini" }, [photo("orchard"), tiles]);
+    return el("div", { class: "rev-mini" }, [photo("marinabay"), tiles]);
   }
   function thenIcon() {
     return el("div", { class: "tn-mini" }, [photo("rediffusion"), el("span", { text: "→" }), photo("mobile")]);
@@ -252,18 +267,18 @@
     if (game.board[index] || game.lock) return;
     game.board[index] = game.turn;
     game.history.push(index);
-    var win = XMAS.tttWinner(game.board);
+    var win = RULES.tttWinner(game.board);
     if (win) {
       game.scores[win.team] += 1;
       game.line = win.line;
-      var match = XMAS.matchOver(game.scores, 2);
+      var match = RULES.matchOver(game.scores, 2);
       if (match) { game.over = match; render(); return; }
       game.lock = true;
       render();
       setTimeout(nextTtt, 900);
       return;
     }
-    if (XMAS.tttDraw(game.board)) {
+    if (RULES.tttDraw(game.board)) {
       game.lock = true;
       render();
       setTimeout(nextTtt, 900);
@@ -299,7 +314,7 @@
     show("memory");
   }
   function renderMemory() {
-    if (game.found === 6) return renderWin(XMAS.higherScore(game.scores), startMemory);
+    if (game.found === 6) return renderWin(RULES.higherScore(game.scores), startMemory);
     var cards = el("div", { class: "cards" });
     game.deck.forEach(function (card, index) {
       var button = el("button", { class: "card" + (card.won ? " won" : card.up ? " up" : " bk"), type: "button", "data-card": String(index), onclick: function () { flipMemory(index); } });
@@ -358,7 +373,7 @@
     show("spot");
   }
   function renderSpot() {
-    if (game.done) return renderWin(XMAS.higherScore(game.scores), startSpot);
+    if (game.done) return renderWin(RULES.higherScore(game.scores), startSpot);
     function picture(src) {
       var wrap = el("div", { class: "spot-pic", "data-pic": src });
       wrap.append(el("img", { src: "img/" + src + ".jpg", alt: "Shophouse street" }));
@@ -407,7 +422,7 @@
       banner(game.turn, teamName(game.turn) + " team's turn", "Spot the difference"),
       howto("Take turns to tap a difference. Each one found is circled and scores a point."),
       el("div", { class: "main game-spot" }, [
-        el("div", { class: "pics" }, [picture("shophouse-xmas"), picture("shophouse-xmas-b")]),
+        el("div", { class: "pics" }, [picture("shophouse"), picture("shophouse-b")]),
         el("div", { class: "panel side" }, [
           el("h2", { text: "Differences left" }),
           el("div", { class: "left-count" }, [el("b", { text: String(left) }), el("span", { class: "small", text: "of 6" })]),
@@ -478,7 +493,7 @@
     game.audio.play().catch(function () {});
   }
   function renderSound() {
-    if (game.round >= 8) return renderWin(XMAS.higherScore(game.scores), startSound);
+    if (game.round >= 8) return renderWin(RULES.higherScore(game.scores), startSound);
     var item = SOUNDS[game.round];
     var choices = shuffle([item.pic].concat(item.wrong));
     if (game.choiceOrder && game.choiceRound === game.round) choices = game.choiceOrder;
@@ -611,16 +626,16 @@
   }
   function dropC4(col) {
     if (game.lock) return;
-    var row = XMAS.connectDropRow(game.board, col);
+    var row = RULES.connectDropRow(game.board, col);
     if (row < 0) return;
     game.board[row][col] = game.turn;
     game.history.push({ r: row, c: col, team: game.turn });
     game.last = { r: row, c: col };
     game.drop = true;
-    var win = XMAS.connectWinner(game.board);
+    var win = RULES.connectWinner(game.board);
     if (win) {
       game.scores[win.team] += 1;
-      var match = XMAS.matchOver(game.scores, 2);
+      var match = RULES.matchOver(game.scores, 2);
       if (match) { game.over = match; render(); return; }
       game.lock = true;
       render();
@@ -660,7 +675,7 @@
     show("reveal");
   }
   function renderReveal() {
-    if (game.done) return renderWin(XMAS.higherScore(game.scores), startReveal);
+    if (game.done) return renderWin(RULES.higherScore(game.scores), startReveal);
     var pic = REVEAL[game.index];
     var cover = el("div", { class: "cover" });
     for (var i = 0; i < 30; i++) cover.append(el("i", { class: game.revealed || game.open.indexOf(i) >= 0 ? "open" : "" }));
@@ -716,7 +731,7 @@
     show("then");
   }
   function renderThen() {
-    if (game.done) return renderWin(XMAS.higherScore(game.scores), startThen);
+    if (game.done) return renderWin(RULES.higherScore(game.scores), startThen);
     var pairs = THEN[game.round];
     var board = el("div", { class: "tn", id: "then-board" });
     var left = el("div", { class: "col" }, [el("div", { class: "hd", text: "Then" })]);
@@ -803,8 +818,64 @@
     render();
   }
 
+  function startWarm() {
+    game = { kind: "warm", index: 0 };
+    show("warm");
+  }
+  function warmOnline() {
+    return navigator.onLine !== false;
+  }
+  function renderWarm() {
+    var item = WARMUP[game.index];
+    var stage = el("div", { class: "video-frame" });
+    if (warmOnline()) {
+      stage.append(el("iframe", {
+        src: "https://www.youtube-nocookie.com/embed/" + item.id + "?rel=0",
+        title: item.title,
+        allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+        allowfullscreen: "true"
+      }));
+    } else {
+      stage.append(el("div", { class: "offline-card" }, [
+        el("strong", { text: item.title }),
+        el("p", { class: "small", text: "This video needs Wi-Fi." }),
+        el("p", { class: "small", text: "The games still work without Wi-Fi." })
+      ]));
+    }
+    var list = el("div", { class: "song-list" });
+    WARMUP.forEach(function (song, index) {
+      list.append(el("button", {
+        type: "button",
+        class: index === game.index ? "now" : index < game.index ? "done" : "",
+        text: (index + 1) + ". " + song.short,
+        onclick: function () { game.index = index; render(); }
+      }));
+    });
+    var last = game.index === WARMUP.length - 1;
+    var soFar = warmMinutes(warmSeconds(game.index));
+    var whole = warmMinutes(warmSeconds(WARMUP.length - 1));
+    app.replaceChildren(el("main", { class: "screen" }, [
+      banner("", "Chair exercise warm-up", "Video " + (game.index + 1) + " of " + WARMUP.length),
+      howto("Sit tall and follow the video. Move only as far as is comfortable. About " + whole + " minutes."),
+      el("div", { class: "main game-warm" }, [
+        stage,
+        el("div", { class: "panel side" }, [
+          el("h2", { text: "Videos" }),
+          el("p", { class: "small total", text: soFar + " of " + whole + " minutes" }),
+          list,
+          el("button", { class: "primary", type: "button", text: last ? "Finish warm-up" : "Next song", onclick: function () {
+            if (last) show("menu");
+            else { game.index += 1; render(); }
+          } }),
+          homeButton()
+        ])
+      ])
+    ]));
+  }
+
   function render() {
     if (screen === "menu") renderMenu();
+    else if (screen === "warm") renderWarm();
     else if (screen === "ttt") renderTtt();
     else if (screen === "memory") renderMemory();
     else if (screen === "spot") renderSpot();
@@ -816,6 +887,8 @@
 
   document.addEventListener("fullscreenchange", function () { render(); });
   window.addEventListener("resize", function () { if (screen === "then") drawThenLines(); });
+  window.addEventListener("online", function () { if (screen === "warm") render(); });
+  window.addEventListener("offline", function () { if (screen === "warm") render(); });
   if (location.search.indexOf("test=1") >= 0) {
     globalThis.GAMESDAY = {
       state: function () { return { screen: screen, game: game, spots: SPOTS, sounds: SOUNDS, then: THEN }; },

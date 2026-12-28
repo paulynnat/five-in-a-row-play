@@ -1,4 +1,4 @@
-// Page checks for Christmas Commons Games Day.
+// Page checks for New Year's Eve Games Day.
 // Run: node intergen/test-games.mjs
 import fs from "fs";
 import path from "path";
@@ -22,30 +22,35 @@ function assert(cond, message) {
 
 assert(html.includes("games.js") && html.includes("games.css") && html.includes("rules.js"), "the page loads the Games Day scripts");
 assert(html.includes('lang="en-GB"'), "the page is British English");
+assert(html.includes("New Year's Eve Games Day"), "the page title is New Year's Eve Games Day");
 assert(!/Five in a Row|Rummy Tiles|Regular play|Christmas Commons Five/.test(html + js), "old games and modes are not in the live page");
 assert(!/theme-festive|colour picker|color picker/i.test(html + js), "there is no theme or colour picker");
+assert(!/christmas|xmas|holly|snow|jingle|santa/i.test(html + js + css), "Christmas wording and motifs are gone from the live page");
+assert(!fs.existsSync(path.join(dir, "sw.js")) && !fs.existsSync(path.join(dir, "manifest.json")) && !html.includes("serviceWorker"), "there is no service worker or manifest");
 
-const order = ["Tic-tac-toe", "Memory match", "Spot the difference", "Guess the sound", "Connect Four", "Picture reveal", "Then and Now"];
+const order = ["Chair exercise warm-up", "Tic-tac-toe", "Memory match", "Spot the difference", "Guess the sound", "Connect Four", "Picture reveal", "Then and Now"];
 let last = -1;
 order.forEach((name) => {
   const at = js.indexOf('"' + name + '"');
   assert(at > last, name + " is on the menu in order");
   last = at;
 });
-assert(js.includes("Christmas Commons ") && js.includes("Games Day") && js.includes("31 December 2026"), "the menu title and date are present");
-assert(js.includes("team's turn") && js.includes('teamName(game.turn)'), "turn banners name the team");
+assert(js.includes("New Year's Eve Games Day") && js.includes("Welcoming 2027 together") && js.includes("31 December 2026"), "the menu title, subtitle and date are present");
+assert(js.includes("Happy New Year 2027"), "the winner screen has the New Year send-off");
+assert(js.includes("team's turn") && js.includes("teamName(game.turn)"), "turn banners name the team");
 assert(js.includes("How to play:"), "each game has a How to play strip");
-assert(js.includes("Red team wins") || js.includes('teamName(result) + " team wins"'), "the winner screen names the team");
+assert(js.includes("teamName(result) + \" team wins\"") || js.includes("Red team wins"), "the winner screen names the team");
 assert(js.includes("It's a draw") && js.includes("Play again"), "draw and Play again are present");
 assert(js.includes("Show all"), "spot the difference has Show all");
 assert(js.includes("Undo"), "tic-tac-toe and Connect Four have Undo");
-assert(css.includes("#f5efe3") && css.includes("#1f4a33") && css.includes("#9e2330") && css.includes("#b08d4a"), "the Games Day colours are present");
+assert(js.includes("Next song") && js.includes("needs Wi-Fi") && js.includes("of \" + whole + \" minutes"), "the warm-up has Next song, a running total, and an offline message");
+assert(css.includes("#f6f1e6") && css.includes("#1a2c4e") && css.includes("#b08d4a") && css.includes("#9e2330"), "the New Year colours and team red are present");
 assert(css.includes("Lora") && css.includes("Merriweather Sans"), "the approved fonts are used");
 assert(css.includes("font-size: 28px") && css.includes("font-size: 42px"), "banner and body sizes match the brief");
 
 const images = [
-  "bangkit", "hdbtree", "tingkat", "trishaw", "starlantern", "kopi", "kopipull2", "rooster", "zincroof",
-  "bell", "churchbell", "shophouse-xmas", "shophouse-xmas-b", "orchard", "hawker", "kampung",
+  "bangkit", "ondeh", "pineapple", "tingkat", "trishaw", "kopi", "kopipull2", "rooster", "zincroof",
+  "bell", "churchbell", "shophouse", "shophouse-b", "marinabay", "voiddeck", "hawker", "kampung",
   "rediffusion", "rotary", "mobile", "smartphone", "lamp", "led", "abacus", "calculator",
   "lunchbox", "taxi", "typewriter", "laptop", "handfan", "electricfan", "train", "bird", "clock"
 ];
@@ -54,12 +59,21 @@ images.forEach((name) => {
   assert(fs.existsSync(file), name + ".jpg exists");
   if (fs.existsSync(file)) assert(fs.statSync(file).size <= 250000, name + ".jpg is under 250 KB");
 });
+["hdbtree", "starlantern", "orchard", "shophouse-xmas", "shophouse-xmas-b"].forEach((name) => {
+  assert(!fs.existsSync(path.join(dir, "img", name + ".jpg")), name + " is no longer shipped");
+  assert(!js.includes(name), name + " is not referenced by the games");
+});
 
 ["kopi", "rooster", "rain", "church", "bell", "train", "bird", "clock"].forEach((name) => {
   const file = path.join(dir, "sounds", name + ".mp3");
   assert(fs.existsSync(file), name + ".mp3 exists");
   if (fs.existsSync(file)) assert(fs.statSync(file).size <= 150000, name + ".mp3 is under 150 KB");
   assert(credits.includes(name + ".mp3"), name + " is listed in CREDITS.md");
+});
+
+["StPgOXnUhUg", "9DwKlVmHSZQ", "UIrhrdQL1wM", "GRmBXODw2xU", "HpPtnDbGBVg"].forEach((id) => {
+  assert(js.includes(id), id + " is in the warm-up list");
+  assert(credits.includes(id), id + " is listed in CREDITS.md");
 });
 
 assert(fs.existsSync(path.join(dir, "fonts", "Lora.ttf")), "Lora is bundled");
