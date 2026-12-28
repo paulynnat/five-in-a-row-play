@@ -99,6 +99,29 @@
     }
     return copy;
   }
+  function remember(key, value) {
+    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (err) {}
+  }
+  function lastSet(key) {
+    try { return JSON.parse(sessionStorage.getItem(key) || "null"); } catch (err) { return null; }
+  }
+  function sameList(a, b) {
+    return !!a && !!b && a.length === b.length && a.every(function (item, index) { return item === b[index]; });
+  }
+  function freshOrder(list, key) {
+    var previous = lastSet(key);
+    var next = shuffle(list);
+    var tries = 0;
+    while (sameList(next, previous) && tries < 12) {
+      next = shuffle(list);
+      tries += 1;
+    }
+    if (sameList(next, previous) && next.length > 1) {
+      next = next.slice(1).concat(next[0]);
+    }
+    remember(key, next);
+    return next;
+  }
   function fullLabel() { return document.fullscreenElement ? "Exit full screen" : "Full screen"; }
   function toggleFull() {
     if (!document.fullscreenElement) {
@@ -307,9 +330,11 @@
   }
 
   function startMemory() {
-    var deck = shuffle(MEMORY.concat(MEMORY).map(function (item, index) {
-      return { key: item.id + "-" + index, id: item.id, name: item.name, up: false, won: false };
-    }));
+    var ids = freshOrder(MEMORY.concat(MEMORY).map(function (item) { return item.id; }), "nye-memory");
+    var deck = ids.map(function (id, index) {
+      var item = MEMORY.filter(function (entry) { return entry.id === id; })[0];
+      return { key: id + "-" + index, id: id, name: item.name, up: false, won: false };
+    });
     game = { kind: "memory", deck: deck, turn: "red", scores: { red: 0, green: 0 }, open: [], lock: false, found: 0 };
     show("memory");
   }
@@ -369,7 +394,10 @@
   }
 
   function startSpot() {
-    game = { kind: "spot", turn: "red", scores: { red: 0, green: 0 }, found: [], miss: null, done: false };
+    var swapped = lastSet("nye-spot") === true ? false : true;
+    if (lastSet("nye-spot") == null) swapped = false;
+    remember("nye-spot", swapped);
+    game = { kind: "spot", turn: "red", scores: { red: 0, green: 0 }, found: [], miss: null, done: false, swapped: swapped };
     show("spot");
   }
   function renderSpot() {
@@ -422,7 +450,7 @@
       banner(game.turn, teamName(game.turn) + " team's turn", "Spot the difference"),
       howto("Take turns to tap a difference. Each one found is circled and scores a point."),
       el("div", { class: "main game-spot" }, [
-        el("div", { class: "pics" }, [picture("shophouse"), picture("shophouse-b")]),
+        el("div", { class: "pics" }, game.swapped ? [picture("shophouse-b"), picture("shophouse")] : [picture("shophouse"), picture("shophouse-b")]),
         el("div", { class: "panel side" }, [
           el("h2", { text: "Differences left" }),
           el("div", { class: "left-count" }, [el("b", { text: String(left) }), el("span", { class: "small", text: "of 6" })]),
@@ -483,18 +511,23 @@
   }
 
   function startSound() {
-    game = { kind: "sound", turn: "red", scores: { red: 0, green: 0 }, round: 0, picked: null, results: [], audio: null };
+    var order = freshOrder(SOUNDS.map(function (item) { return item.id; }), "nye-sound");
+    game = { kind: "sound", turn: "red", scores: { red: 0, green: 0 }, round: 0, picked: null, results: [], audio: null, order: order };
     show("sound");
   }
+  function soundItem() {
+    var id = game.order[game.round];
+    return SOUNDS.filter(function (item) { return item.id === id; })[0];
+  }
   function playSound() {
-    var item = SOUNDS[game.round];
+    var item = soundItem();
     if (game.audio) game.audio.pause();
     game.audio = new Audio("sounds/" + item.file + ".mp3");
     game.audio.play().catch(function () {});
   }
   function renderSound() {
     if (game.round >= 8) return renderWin(RULES.higherScore(game.scores), startSound);
-    var item = SOUNDS[game.round];
+    var item = soundItem();
     var choices = shuffle([item.pic].concat(item.wrong));
     if (game.choiceOrder && game.choiceRound === game.round) choices = game.choiceOrder;
     else { game.choiceOrder = choices; game.choiceRound = game.round; }
@@ -533,7 +566,7 @@
   }
   function pickSound(pic) {
     if (game.picked) return;
-    var item = SOUNDS[game.round];
+    var item = soundItem();
     game.picked = pic;
     if (pic === item.pic) {
       game.scores[game.turn] += 1;
@@ -671,12 +704,13 @@
   }
 
   function startReveal() {
-    game = { kind: "reveal", index: 0, open: [], scores: { red: 0, green: 0 }, revealed: false, done: false };
+    var order = freshOrder(REVEAL.map(function (item) { return item.id; }), "nye-reveal");
+    game = { kind: "reveal", index: 0, open: [], scores: { red: 0, green: 0 }, revealed: false, done: false, order: order };
     show("reveal");
   }
   function renderReveal() {
     if (game.done) return renderWin(RULES.higherScore(game.scores), startReveal);
-    var pic = REVEAL[game.index];
+    var pic = REVEAL.filter(function (item) { return item.id === game.order[game.index]; })[0];
     var cover = el("div", { class: "cover" });
     for (var i = 0; i < 30; i++) cover.append(el("i", { class: game.revealed || game.open.indexOf(i) >= 0 ? "open" : "" }));
     var frame = el("div", { class: "frame" }, [photo(pic.id), cover]);
@@ -727,12 +761,20 @@
   }
 
   function startThen() {
-    game = { kind: "then", round: 0, turn: "red", scores: { red: 0, green: 0 }, matched: [], selected: null, order: shuffle(THEN[0].map(function (pair) { return pair.now; })), done: false };
+    var left = freshOrder(THEN[0].map(function (pair) { return pair.id; }), "nye-then-0-left");
+    var order = freshOrder(THEN[0].map(function (pair) { return pair.now; }), "nye-then-0-right");
+    game = { kind: "then", round: 0, turn: "red", scores: { red: 0, green: 0 }, matched: [], selected: null, left: left, order: order, done: false };
     show("then");
+  }
+  function thenPairs() {
+    var source = THEN[game.round];
+    return game.left.map(function (id) {
+      return source.filter(function (pair) { return pair.id === id; })[0];
+    });
   }
   function renderThen() {
     if (game.done) return renderWin(RULES.higherScore(game.scores), startThen);
-    var pairs = THEN[game.round];
+    var pairs = thenPairs();
     var board = el("div", { class: "tn", id: "then-board" });
     var left = el("div", { class: "col" }, [el("div", { class: "hd", text: "Then" })]);
     var right = el("div", { class: "col" }, [el("div", { class: "hd", text: "Now" })]);
@@ -807,7 +849,8 @@
         if (game.round === 0) {
           game.round = 1;
           game.matched = [];
-          game.order = shuffle(THEN[1].map(function (item) { return item.now; }));
+          game.left = freshOrder(THEN[1].map(function (item) { return item.id; }), "nye-then-1-left");
+          game.order = freshOrder(THEN[1].map(function (item) { return item.now; }), "nye-then-1-right");
         } else game.done = true;
       }
       render();
@@ -891,7 +934,7 @@
   window.addEventListener("offline", function () { if (screen === "warm") render(); });
   if (location.search.indexOf("test=1") >= 0) {
     globalThis.GAMESDAY = {
-      state: function () { return { screen: screen, game: game, spots: SPOTS, sounds: SOUNDS, then: THEN }; },
+      state: function () { return { screen: screen, game: game, spots: SPOTS, sounds: SOUNDS, then: THEN, reveal: REVEAL }; },
       show: show
     };
   }

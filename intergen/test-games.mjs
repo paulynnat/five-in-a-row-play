@@ -79,6 +79,10 @@ images.forEach((name) => {
 assert(fs.existsSync(path.join(dir, "fonts", "Lora.ttf")), "Lora is bundled");
 assert(fs.existsSync(path.join(dir, "fonts", "MerriweatherSans.ttf")), "Merriweather Sans is bundled");
 assert(!fs.existsSync(path.join(dir, "design")), "the design folder is not shipped in the app");
+assert(js.includes("function freshOrder") && js.includes("sessionStorage"), "Play again remembers the last set and reshuffles");
+assert(js.includes("nye-memory") && js.includes("nye-sound") && js.includes("nye-reveal") && js.includes("nye-spot"), "memory, sound, reveal and spot remember the previous round");
+assert(js.includes("nye-then-0-left") && js.includes("nye-then-1-right"), "Then and Now remembers each round separately");
+assert(css.includes("100dvh") && css.includes("@media (max-width: 700px)"), "boards size from the viewport and phones can scroll");
 
 console.log(passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);
