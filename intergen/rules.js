@@ -62,7 +62,7 @@
     return "draw";
   }
 
-  globalThis.XMAS = {
+  globalThis.GAMESDAY_RULES = {
     tttWinner: tttWinner,
     tttDraw: tttDraw,
     connectWinner: connectWinner,
