@@ -170,6 +170,9 @@
   function homeButton() {
     return el("button", { type: "button", text: "Home", onclick: function () { show("menu"); } });
   }
+  function levelTitle(name) {
+    return name + " (" + LEVELS[game.level].label + ")";
+  }
   function banner(title, round) {
     var head = el("h1", { text: title });
     var side = el("div", { class: "banner-side" });
@@ -420,7 +423,7 @@
       cards.append(button);
     });
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner("Memory match", LEVELS[game.level].label),
+      banner(levelTitle("Memory match")),
       howto("Turn over two cards. A matching pair stays face up."),
       el("div", { class: "main game-memory" }, [
         el("div", { class: "board" }, [cards]),
@@ -559,7 +562,7 @@
     }
     var pics = game.swapped ? [picture("diff"), picture("base")] : [picture("base"), picture("diff")];
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner("Spot the difference", LEVELS[game.level].label),
+      banner(levelTitle("Spot the difference")),
       howto("Tap a difference. Each one found is circled."),
       el("div", { class: "main game-spot" }, [
         el("div", { class: "pics" }, pics),
@@ -645,7 +648,7 @@
       row.append(button);
     });
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner("Guess the sound", "Sound " + (game.round + 1) + " of " + game.order.length),
+      banner(levelTitle("Guess the sound"), "Sound " + (game.round + 1) + " of " + game.order.length),
       howto("Listen to the sound, then tap the picture that makes it."),
       el("div", { class: "main game-sound" }, [
         el("div", { class: "play" }, [
@@ -850,7 +853,7 @@
     side.push(el("div", { class: "spacer" }));
     side.push(homeButton());
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner("Picture reveal", "Picture " + (game.index + 1) + " of " + game.order.length),
+      banner(levelTitle("Picture reveal"), "Picture " + (game.index + 1) + " of " + game.order.length),
       howto(levelInfo().answers ? "Open the tiles, then tap the name of the picture." : "Open the tiles. Pauline can tap Show answer."),
       el("div", { class: "main game-reveal" }, [
         el("div", { class: "stage" }, [frame]),
@@ -928,7 +931,7 @@
     svg.setAttribute("class", "lines");
     board.append(left, right, svg);
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner("Then and Now", "Round " + (game.round + 1) + " of 2"),
+      banner(levelTitle("Then and Now"), "Round " + (game.round + 1) + " of 2"),
       howto("Tap an old thing, then tap the new thing that does the same job."),
       el("div", { class: "main game-then" }, [
         board,

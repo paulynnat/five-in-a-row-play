@@ -43,6 +43,8 @@ assert(!js.includes("team's turn") && !js.includes("Red team") && !js.includes("
 assert(js.includes("How to play:"), "each game has a How to play strip");
 assert(js.includes("Try another one") && !js.includes("ch.wrong"), "a wrong answer gets a gentle try again, with no red cross");
 assert(js.includes('"Easy"') && js.includes('"Medium"') && js.includes('"Difficult"') && js.includes('chosenLevel = "easy"'), "the five games offer Easy, Medium and Difficult, with Easy preselected");
+assert(js.includes('function levelTitle') && js.includes('name + " (" + LEVELS[game.level].label + ")"'), "a game in play shows its level in brackets after the name");
+assert(js.includes('banner(titles[kind], "Choose a level")'), "the level picker keeps the plain game name");
 assert(js.includes("Next player") && js.includes("Play again"), "Next player and Play again are present");
 assert(js.includes("Show all"), "spot the difference has Show all");
 assert(js.includes("Show answer"), "difficult picture reveal has Show answer");
