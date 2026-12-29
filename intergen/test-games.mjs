@@ -28,20 +28,26 @@ assert(!/theme-festive|colour picker|color picker/i.test(html + js), "there is n
 assert(!/christmas|xmas|holly|snow|jingle|santa/i.test(html + js + css), "Christmas wording and motifs are gone from the live page");
 assert(!fs.existsSync(path.join(dir, "sw.js")) && !fs.existsSync(path.join(dir, "manifest.json")) && !html.includes("serviceWorker"), "there is no service worker or manifest");
 
-const order = ["Chair exercise warm-up", "Tic-tac-toe", "Memory match", "Spot the difference", "Guess the sound", "Connect Four", "Picture reveal", "Then and Now"];
+const menuBlock = js.slice(js.indexOf("function renderMenu"), js.indexOf("function warmIcon"));
+const order = ["Chair exercise warm-up", "Tic-tac-toe", "Connect Four", "Memory match", "Then and Now", "Spot the difference", "Guess the sound", "Picture reveal"];
 let last = -1;
 order.forEach((name) => {
-  const at = js.indexOf('"' + name + '"');
+  const at = menuBlock.indexOf('"' + name + '"');
   assert(at > last, name + " is on the menu in order");
   last = at;
 });
+assert(menuBlock.includes("Group warm-up"), "tic-tac-toe and Connect Four are labelled as group warm-up games");
 assert(js.includes("New Year's Eve Games Day") && js.includes("Welcoming 2027 together") && js.includes("31 December 2026"), "the menu title, subtitle and date are present");
-assert(js.includes("Happy New Year 2027"), "the winner screen has the New Year send-off");
-assert(js.includes("team's turn") && js.includes("teamName(game.turn)"), "turn banners name the team");
+assert(js.includes("Well played!") && js.includes("Happy New Year 2027"), "the end screen gives warm praise and the New Year send-off");
+assert(!js.includes("team's turn") && !js.includes("Red team") && !js.includes("Green team") && !js.includes("scorePanel"), "team turns and team scores are gone");
 assert(js.includes("How to play:"), "each game has a How to play strip");
-assert(js.includes("teamName(result) + \" team wins\"") || js.includes("Red team wins"), "the winner screen names the team");
-assert(js.includes("It's a draw") && js.includes("Play again"), "draw and Play again are present");
+assert(js.includes("Try another one") && !js.includes("ch.wrong"), "a wrong answer gets a gentle try again, with no red cross");
+assert(js.includes('"Easy"') && js.includes('"Medium"') && js.includes('"Difficult"') && js.includes('chosenLevel = "easy"'), "the five games offer Easy, Medium and Difficult, with Easy preselected");
+assert(js.includes('function levelTitle') && js.includes('name + " (" + LEVELS[game.level].label + ")"'), "a game in play shows its level in brackets after the name");
+assert(js.includes('banner(titles[kind], "Choose a level")'), "the level picker keeps the plain game name");
+assert(js.includes("Next player") && js.includes("Play again"), "Next player and Play again are present");
 assert(js.includes("Show all"), "spot the difference has Show all");
+assert(js.includes("Show answer"), "difficult picture reveal has Show answer");
 assert(js.includes("Undo"), "tic-tac-toe and Connect Four have Undo");
 assert(js.includes("Next song") && js.includes("needs Wi-Fi") && js.includes("of \" + whole + \" minutes"), "the warm-up has Next song, a running total, and an offline message");
 assert(css.includes("#f6f1e6") && css.includes("#1a2c4e") && css.includes("#b08d4a") && css.includes("#9e2330"), "the New Year colours and team red are present");
@@ -64,15 +70,13 @@ images.forEach((name) => {
   assert(!js.includes(name), name + " is not referenced by the games");
 });
 
-const soundChoices = [...js.matchAll(/pic: "([^"]+)", wrong: \[([^\]]+)\]/g)];
-assert(soundChoices.length === 8, "each of the 8 sounds lists its picture and two wrong choices");
-soundChoices.forEach((match) => {
-  const pics = [match[1], ...match[2].split(",").map((part) => part.trim().replaceAll('"', ""))];
-  pics.forEach((pic) => {
-    assert(images.includes(pic), pic + " is a shipped Guess the sound picture");
-    assert(fs.existsSync(path.join(dir, "img", pic + ".jpg")), pic + ".jpg exists for a sound choice");
-  });
+const soundPics = [...js.matchAll(/pic: "([^"]+)"/g)].map((match) => match[1]);
+assert(soundPics.length === 8, "each of the 8 sounds names its picture");
+soundPics.forEach((pic) => {
+  assert(images.includes(pic), pic + " is a shipped Guess the sound picture");
+  assert(fs.existsSync(path.join(dir, "img", pic + ".jpg")), pic + ".jpg exists for a sound choice");
 });
+assert(js.includes("choices: 2") && js.includes("choices: 4") && js.includes("tiles: 8") && js.includes("pairs: 4"), "levels change the number of pairs, choices, differences and tiles");
 
 ["kopi", "rooster", "rain", "church", "bell", "train", "bird", "clock"].forEach((name) => {
   const file = path.join(dir, "sounds", name + ".mp3");
@@ -90,8 +94,8 @@ assert(fs.existsSync(path.join(dir, "fonts", "Lora.ttf")), "Lora is bundled");
 assert(fs.existsSync(path.join(dir, "fonts", "MerriweatherSans.ttf")), "Merriweather Sans is bundled");
 assert(!fs.existsSync(path.join(dir, "design")), "the design folder is not shipped in the app");
 assert(js.includes("function freshOrder") && js.includes("sessionStorage"), "Play again remembers the last set and reshuffles");
-assert(js.includes("nye-memory") && js.includes("nye-sound") && js.includes("nye-reveal") && js.includes("nye-spot"), "memory, sound, reveal and spot remember the previous round");
-assert(js.includes("nye-then-0-left") && js.includes("nye-then-1-right"), "Then and Now remembers each round separately");
+assert(js.includes("nye-memory-") && js.includes("nye-sound-") && js.includes("nye-reveal-") && js.includes("nye-spot"), "memory, sound, reveal and spot remember the previous round");
+assert(js.includes("nye-then-0-left-") && js.includes("nye-then-1-right-"), "Then and Now remembers each round separately");
 assert(css.includes("100dvh") && css.includes("@media (max-width: 700px)"), "boards size from the viewport and phones can scroll");
 
 console.log(passed + " passed, " + failed + " failed");
