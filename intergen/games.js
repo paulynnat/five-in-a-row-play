@@ -3,6 +3,9 @@
   var app = document.getElementById("app");
   var screen = "menu";
   var game = null;
+  var chosenLevel = "easy";
+  var spotBase = null;
+  var spotDiff = null;
 
   var MEMORY = [
     { id: "kopi", name: "Kopi" },
@@ -20,6 +23,16 @@
     { x: 65, y: 68, rx: 7, ry: 6, name: "Gold cloth" },
     { x: 7, y: 88, rx: 8, ry: 9, name: "Blue pot" }
   ];
+  var SPOT_LEVELS = {
+    easy: ["Moon", "Blue pot"],
+    medium: ["Moon", "Bunting flags", "Blue pot"],
+    difficult: ["Cloud", "Lantern", "Gold cloth", "Blue pot"]
+  };
+  var LEVELS = {
+    easy: { label: "Easy", pairs: 2, choices: 2, spots: 2, tiles: 4, answers: true },
+    medium: { label: "Medium", pairs: 3, choices: 3, spots: 3, tiles: 6, answers: true },
+    difficult: { label: "Difficult", pairs: 4, choices: 4, spots: 4, tiles: 8, answers: false }
+  };
   var WARMUP = [
     { id: "StPgOXnUhUg", title: "Seated warm-up, teach and demo", short: "Warm-up demo", channel: "SKILLS AND WELLNESS", seconds: 607 },
     { id: "9DwKlVmHSZQ", title: "Auld Lang Syne", short: "Auld Lang Syne", channel: "Yoga Vista", seconds: 234 },
@@ -36,14 +49,14 @@
     return Math.round(seconds / 60);
   }
   var SOUNDS = [
-    { id: "kopi", file: "kopi", name: "Kopi being poured", pic: "kopipull2", wrong: ["rooster", "zincroof"] },
-    { id: "rooster", file: "rooster", name: "Rooster", pic: "rooster", wrong: ["kopipull2", "churchbell"] },
-    { id: "rain", file: "rain", name: "Rain on a zinc roof", pic: "zincroof", wrong: ["rooster", "bell"] },
-    { id: "church", file: "church", name: "Church bells", pic: "churchbell", wrong: ["bell", "clock"] },
-    { id: "bell", file: "bell", name: "Bicycle bell", pic: "bell", wrong: ["train", "clock"] },
-    { id: "train", file: "train", name: "Train", pic: "train", wrong: ["bird", "zincroof"] },
-    { id: "bird", file: "bird", name: "Birdsong", pic: "bird", wrong: ["rooster", "churchbell"] },
-    { id: "clock", file: "clock", name: "Ticking clock", pic: "clock", wrong: ["bell", "train"] }
+    { id: "kopi", file: "kopi", name: "Kopi being poured", pic: "kopipull2" },
+    { id: "rooster", file: "rooster", name: "Rooster", pic: "rooster" },
+    { id: "rain", file: "rain", name: "Rain on a zinc roof", pic: "zincroof" },
+    { id: "church", file: "church", name: "Church bells", pic: "churchbell" },
+    { id: "bell", file: "bell", name: "Bicycle bell", pic: "bell" },
+    { id: "train", file: "train", name: "Train", pic: "train" },
+    { id: "bird", file: "bird", name: "Birdsong", pic: "bird" },
+    { id: "clock", file: "clock", name: "Ticking clock", pic: "clock" }
   ];
   var PICS = { kopipull2: "Kopi being poured", rooster: "Rooster", zincroof: "Rain on a zinc roof", churchbell: "Church bells", bell: "Bicycle bell", train: "Train", bird: "Birdsong", clock: "Ticking clock" };
   var REVEAL = [
@@ -86,11 +99,11 @@
   function photo(id, extra) {
     return el("div", { class: "photo", style: "background-image:url(img/" + id + ".jpg);" + (extra || "") });
   }
-  function stone(team) {
-    return el("span", { class: "stone " + team, text: team === "red" ? "R" : "G" });
+  function sideName(side) {
+    if (side === "red") return game && game.kind === "c4" ? "Red" : "X";
+    return game && game.kind === "c4" ? "Light" : "O";
   }
-  function teamName(team) { return team === "red" ? "Red" : "Green"; }
-  function other(team) { return team === "red" ? "green" : "red"; }
+  function other(side) { return side === "red" ? "green" : "red"; }
   function shuffle(list) {
     var copy = list.slice();
     for (var i = copy.length - 1; i > 0; i--) {
@@ -108,6 +121,10 @@
   function sameList(a, b) {
     return !!a && !!b && a.length === b.length && a.every(function (item, index) { return item === b[index]; });
   }
+  function sameSet(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    return sameList(a.slice().sort(), b.slice().sort());
+  }
   function freshOrder(list, key) {
     var previous = lastSet(key);
     var next = shuffle(list);
@@ -122,6 +139,24 @@
     remember(key, next);
     return next;
   }
+  function freshPick(list, count, key) {
+    var previous = lastSet(key);
+    var picked = shuffle(list).slice(0, count);
+    var tries = 0;
+    while (sameSet(picked, previous) && tries < 16 && list.length > count) {
+      picked = shuffle(list).slice(0, count);
+      tries += 1;
+    }
+    if (sameSet(picked, previous) && list.length > count) {
+      var unused = list.filter(function (id) { return picked.indexOf(id) < 0; });
+      if (unused.length) picked = picked.slice(1).concat([unused[0]]);
+    }
+    remember(key, picked);
+    return picked;
+  }
+  function levelInfo() {
+    return LEVELS[chosenLevel] || LEVELS.easy;
+  }
   function fullLabel() { return document.fullscreenElement ? "Exit full screen" : "Full screen"; }
   function toggleFull() {
     if (!document.fullscreenElement) {
@@ -135,10 +170,8 @@
   function homeButton() {
     return el("button", { type: "button", text: "Home", onclick: function () { show("menu"); } });
   }
-  function banner(team, title, round) {
-    var head = el("h1");
-    if (team) head.append(stone(team));
-    head.append(document.createTextNode(title));
+  function banner(title, round) {
+    var head = el("h1", { text: title });
     var side = el("div", { class: "banner-side" });
     if (round) side.append(el("span", { class: "banner-round", text: round }));
     side.append(fullButton(true));
@@ -147,58 +180,103 @@
   function howto(text) {
     return el("div", { class: "howto" }, [el("b", { text: "How to play:" }), el("span", { text: text })]);
   }
-  function scorePanel(scores, turn, extra, heading) {
-    var box = el("div", { class: "panel side" }, [el("h2", { text: heading || "Score" })]);
-    ["red", "green"].forEach(function (team) {
-      box.append(el("div", { class: "score-row" + (turn === team ? " turn" : "") }, [
-        stone(team),
-        el("span", { class: "score-name", text: teamName(team) + " team" }),
-        el("span", { class: "score-num", text: String(scores[team]) })
-      ]));
-    });
-    (extra || []).forEach(function (node) { box.append(node); });
-    return box;
+  function hintLine(text) {
+    return el("p", { class: "hint" + (text ? " show" : ""), text: text || " " });
   }
   function show(name) {
     screen = name;
     render();
   }
-  function winnerText(result) {
-    if (result === "draw") return "It's a draw";
-    return teamName(result) + " team wins";
+  function openLevel(kind) {
+    chosenLevel = "easy";
+    game = { kind: "level", gameKind: kind };
+    show("level");
   }
-  function renderWin(result, again) {
+  function renderPraise(note, again, individual) {
+    var actions = [];
+    if (individual) {
+      actions.push(el("button", { class: "primary", type: "button", text: "Next player", onclick: again }));
+      actions.push(el("button", { type: "button", text: "Play again", onclick: again }));
+      actions.push(el("button", { type: "button", text: "Change level", onclick: function () { openLevel(game.kind); } }));
+    } else {
+      actions.push(el("button", { class: "primary", type: "button", text: "Play again", onclick: again }));
+    }
+    actions.push(homeButton());
+    actions.push(fullButton(false));
     app.replaceChildren(el("main", { class: "win" }, [
       el("div", { class: "win-card" }, [
         el("p", { class: "win-kicker", text: "Happy New Year 2027" }),
-        el("h1", { text: winnerText(result) }),
-        el("p", { class: "note", text: "Thank you for playing. Welcoming 2027 together." }),
-        el("div", { class: "win-actions" }, [
-          el("button", { class: "primary", type: "button", text: "Play again", onclick: again }),
-          homeButton(),
-          fullButton(false)
-        ])
+        el("h1", { text: "Well played!" }),
+        el("p", { class: "note", text: note || "Happy New Year 2027!" }),
+        el("div", { class: "win-actions" }, actions)
       ])
     ]));
+  }
+  function renderLevel() {
+    var kind = game.gameKind;
+    var titles = {
+      memory: "Memory match",
+      then: "Then and Now",
+      spot: "Spot the difference",
+      sound: "Guess the sound",
+      reveal: "Picture reveal"
+    };
+    var notes = {
+      memory: ["2 pairs", "3 pairs", "4 pairs"],
+      then: ["2 pictures", "3 pictures", "4 pictures"],
+      spot: ["2 differences", "3 differences", "4 differences"],
+      sound: ["2 pictures", "3 pictures", "4 pictures"],
+      reveal: ["4 big tiles, with choices", "6 tiles, with choices", "8 tiles, no choices"]
+    };
+    var row = el("div", { class: "levels" });
+    ["easy", "medium", "difficult"].forEach(function (key, index) {
+      row.append(el("button", {
+        class: "level" + (chosenLevel === key ? " on" : ""),
+        type: "button",
+        "data-level": key,
+        onclick: function () { chosenLevel = key; render(); }
+      }, [
+        el("span", { class: "level-name", text: LEVELS[key].label }),
+        el("span", { class: "level-note", text: notes[kind][index] })
+      ]));
+    });
+    app.replaceChildren(el("main", { class: "screen level-screen" }, [
+      banner(titles[kind], "Choose a level"),
+      howto("Easy is ready. Tap another level if you wish, then tap Start."),
+      el("div", { class: "level-main" }, [
+        row,
+        el("button", { class: "primary start-level", type: "button", text: "Start", onclick: function () { startChosen(kind); } }),
+        homeButton()
+      ])
+    ]));
+  }
+  function startChosen(kind) {
+    if (kind === "memory") startMemory();
+    else if (kind === "then") startThen();
+    else if (kind === "spot") startSpot();
+    else if (kind === "sound") startSound();
+    else if (kind === "reveal") startReveal();
   }
 
   function renderMenu() {
     var tiles = [
-      ["keep", warmIcon(), "Chair exercise warm-up", startWarm],
-      ["", tttIcon(), "Tic-tac-toe", startTtt],
-      ["", memIcon(), "Memory match", startMemory],
-      ["", spotIcon(), "Spot the difference", startSpot],
-      ["", soundIcon(), "Guess the sound", startSound],
-      ["", c4Icon(), "Connect Four", startC4],
-      ["", revIcon(), "Picture reveal", startReveal],
-      ["", thenIcon(), "Then and Now", startThen]
+      ["keep", warmIcon(), "Chair exercise warm-up", startWarm, ""],
+      ["", tttIcon(), "Tic-tac-toe", startTtt, "Group warm-up"],
+      ["", c4Icon(), "Connect Four", startC4, "Group warm-up"],
+      ["", memIcon(), "Memory match", function () { openLevel("memory"); }, ""],
+      ["", thenIcon(), "Then and Now", function () { openLevel("then"); }, ""],
+      ["", spotIcon(), "Spot the difference", function () { openLevel("spot"); }, ""],
+      ["", soundIcon(), "Guess the sound", function () { openLevel("sound"); }, ""],
+      ["", revIcon(), "Picture reveal", function () { openLevel("reveal"); }, ""]
     ];
     var grid = el("div", { class: "menu-grid" });
     tiles.forEach(function (tile) {
-      grid.append(el("button", { class: "tile " + tile[0], type: "button", onclick: tile[3] }, [
+      var kids = [
         el("div", { class: "pic" }, [tile[1]]),
         el("span", { class: "name", text: tile[2] })
-      ]));
+      ];
+      if (tile[4]) kids.push(el("span", { class: "tag", text: tile[4] }));
+      grid.append(el("button", { class: "tile " + tile[0], type: "button", onclick: tile[3] }, kids));
     });
     var title = el("h1", { class: "title", text: "New Year's Eve Games Day" });
     app.replaceChildren(el("main", { class: "start" }, [
@@ -206,7 +284,7 @@
       el("div", { class: "start-main" }, [
         el("div", { class: "titlewrap" }, [title, el("p", { class: "date", text: "Thursday 31 December 2026, 10:00 to 11:30 am" })]),
         el("p", { class: "subtitle", text: "Welcoming 2027 together" }),
-        el("p", { class: "lede", text: "Start with the chair exercise, then choose a game. Two teams, Red and Green." }),
+        el("p", { class: "lede", text: "Start with the chair exercise. Each person plays in turn, and everyone is welcome." }),
         el("div", { class: "gold-rule" }),
         grid
       ])
@@ -254,11 +332,14 @@
   }
 
   function startTtt() {
-    game = { kind: "ttt", board: Array(9).fill(""), turn: "red", scores: { red: 0, green: 0 }, gameNo: 1, history: [], over: null, line: [] };
+    game = { kind: "ttt", board: Array(9).fill(""), turn: "red", history: [], line: [], lock: false, result: null };
     show("ttt");
   }
   function renderTtt() {
-    if (game.over) return renderWin(game.over, startTtt);
+    if (game.result) {
+      var note = game.result === "draw" ? "The board is full. Happy New Year 2027!" : sideName(game.result) + " got the line. Happy New Year 2027!";
+      return renderPraise(note, startTtt, false);
+    }
     var board = el("div", { class: "ttt" });
     game.board.forEach(function (cell, index) {
       var button = el("button", { type: "button", class: game.line.indexOf(index) >= 0 ? "line" : "", "data-cell": String(index), onclick: function () { playTtt(index); } });
@@ -266,60 +347,50 @@
       if (cell === "green") button.innerHTML = '<svg viewBox="0 0 100 100" width="78%" height="78%"><circle cx="50" cy="50" r="32" stroke="#1f4a33" stroke-width="14" fill="none"/></svg>';
       board.append(button);
     });
-    var left = scorePanel(game.scores, game.turn, [
-      el("div", { class: "legend" }, [
-        el("div", { text: "Red team: X" }),
-        el("div", { text: "Green team: O" })
-      ])
-    ], "Games won");
-    var right = el("div", { class: "panel side" }, [
-      el("h2", { text: "This turn" }),
-      el("p", { class: "small", text: teamName(game.turn) + " team, tap an empty square." }),
-      el("div", { class: "spacer" }),
-      el("button", { type: "button", text: "Undo", onclick: undoTtt }),
-      el("button", { type: "button", text: "New game", onclick: startTtt }),
-      homeButton()
-    ]);
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner(game.turn, teamName(game.turn) + " team's turn", "Tic-tac-toe, game " + game.gameNo + " of 3"),
-      howto("Take turns to tap an empty square. Three in a row wins. Best of three."),
-      el("div", { class: "main game-ttt" }, [left, el("div", { class: "boardwrap" }, [board]), right])
+      banner(sideName(game.turn) + " to play", "Tic-tac-toe"),
+      howto("Take turns to tap an empty square. Three in a row makes a line. The room plays together."),
+      el("div", { class: "main game-ttt" }, [
+        el("div", { class: "boardwrap" }, [board]),
+        el("div", { class: "panel side" }, [
+          el("h2", { text: "This turn" }),
+          el("p", { class: "small", text: sideName(game.turn) + " taps an empty square." }),
+          el("div", { class: "legend" }, [
+            el("div", { text: "X plays first" }),
+            el("div", { text: "O plays second" })
+          ]),
+          el("div", { class: "spacer" }),
+          el("button", { type: "button", text: "Undo", onclick: undoTtt }),
+          el("button", { type: "button", text: "New game", onclick: startTtt }),
+          homeButton()
+        ])
+      ])
     ]));
   }
   function playTtt(index) {
-    if (game.board[index] || game.lock) return;
+    if (game.board[index] || game.lock || game.result) return;
     game.board[index] = game.turn;
     game.history.push(index);
     var win = RULES.tttWinner(game.board);
     if (win) {
-      game.scores[win.team] += 1;
       game.line = win.line;
-      var match = RULES.matchOver(game.scores, 2);
-      if (match) { game.over = match; render(); return; }
-      game.lock = true;
+      game.result = win.team;
       render();
-      setTimeout(nextTtt, 900);
       return;
     }
     if (RULES.tttDraw(game.board)) {
-      game.lock = true;
+      game.result = "draw";
       render();
-      setTimeout(nextTtt, 900);
       return;
     }
     game.turn = other(game.turn);
     render();
   }
-  function nextTtt() {
-    game.board = Array(9).fill("");
-    game.history = [];
-    game.line = [];
-    game.turn = "red";
-    game.gameNo += 1;
-    game.lock = false;
-    render();
-  }
   function undoTtt() {
+    if (game.result) {
+      game.result = null;
+      game.line = [];
+    }
     var last = game.history.pop();
     if (last == null) return;
     game.board[last] = "";
@@ -330,36 +401,35 @@
   }
 
   function startMemory() {
-    var ids = freshOrder(MEMORY.concat(MEMORY).map(function (item) { return item.id; }), "nye-memory");
+    var count = levelInfo().pairs;
+    var picked = freshPick(MEMORY.map(function (item) { return item.id; }), count, "nye-memory-" + chosenLevel);
+    var ids = freshOrder(picked.concat(picked), "nye-memory-deck-" + chosenLevel);
     var deck = ids.map(function (id, index) {
       var item = MEMORY.filter(function (entry) { return entry.id === id; })[0];
       return { key: id + "-" + index, id: id, name: item.name, up: false, won: false };
     });
-    game = { kind: "memory", deck: deck, turn: "red", scores: { red: 0, green: 0 }, open: [], lock: false, found: 0 };
+    game = { kind: "memory", level: chosenLevel, deck: deck, open: [], lock: false, found: 0, need: count, hint: "" };
     show("memory");
   }
   function renderMemory() {
-    if (game.found === 6) return renderWin(RULES.higherScore(game.scores), startMemory);
-    var cards = el("div", { class: "cards" });
+    if (game.found === game.need) return renderPraise("Happy New Year 2027!", startMemory, true);
+    var cards = el("div", { class: "cards n" + game.deck.length });
     game.deck.forEach(function (card, index) {
-      var button = el("button", { class: "card" + (card.won ? " won" : card.up ? " up" : " bk"), type: "button", "data-card": String(index), onclick: function () { flipMemory(index); } });
+      var button = el("button", { class: "card" + (card.won ? " won" : card.up ? " up" : " bk"), type: "button", "data-card": String(index), "data-pic": card.id, onclick: function () { flipMemory(index); } });
       if (card.up || card.won) button.append(photo(card.id));
-      if (card.won) button.append(el("span", { class: "tick", text: "✓" }));
       cards.append(button);
     });
-    var marks = el("div", { class: "pairs" });
-    for (var i = 0; i < 6; i++) marks.append(el("i", { class: i < game.found ? "on" : "", text: i < game.found ? "✓" : "" }));
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner(game.turn, teamName(game.turn) + " team's turn", "Memory match"),
-      howto("Turn over two cards. A matching pair stays, and that team plays again."),
+      banner("Memory match", LEVELS[game.level].label),
+      howto("Turn over two cards. A matching pair stays face up."),
       el("div", { class: "main game-memory" }, [
-        scorePanel(game.scores, game.turn, [el("p", { class: "small", text: "Pairs found " + game.found + " of 6" }), marks]),
         el("div", { class: "board" }, [cards]),
         el("div", { class: "panel side" }, [
-          el("h2", { text: "This turn" }),
-          el("p", { class: "small", text: teamName(game.turn) + " team, turn over two cards." }),
+          el("h2", { text: "Your turn" }),
+          el("p", { class: "small", text: "Turn over two cards." }),
+          hintLine(game.hint),
           el("div", { class: "spacer" }),
-          el("button", { type: "button", text: "New game", onclick: startMemory }),
+          el("button", { type: "button", text: "Play again", onclick: startMemory }),
           homeButton()
         ])
       ])
@@ -370,6 +440,7 @@
     if (game.lock || card.up || card.won) return;
     card.up = true;
     game.open.push(index);
+    game.hint = "";
     render();
     if (game.open.length < 2) return;
     game.lock = true;
@@ -377,39 +448,91 @@
     var b = game.deck[game.open[1]];
     if (a.id === b.id) {
       a.won = b.won = true;
-      game.scores[game.turn] += 1;
       game.found += 1;
       game.open = [];
       game.lock = false;
+      game.hint = "";
       render();
       return;
     }
+    game.hint = "Try another one";
+    render();
     setTimeout(function () {
+      if (!game || game.kind !== "memory") return;
       a.up = b.up = false;
       game.open = [];
-      game.turn = other(game.turn);
       game.lock = false;
       render();
-    }, 2000);
+    }, 1600);
   }
 
+  function activeSpots() {
+    var names = SPOT_LEVELS[game.level] || SPOT_LEVELS.easy;
+    return SPOTS.filter(function (spot) { return names.indexOf(spot.name) >= 0; });
+  }
+  function loadSpotImages(done) {
+    if (spotBase && spotDiff && spotBase.complete && spotDiff.complete && spotBase.naturalWidth) return done();
+    var left = 2;
+    function one() {
+      left -= 1;
+      if (!left) done();
+    }
+    spotBase = new Image();
+    spotDiff = new Image();
+    spotBase.onload = one;
+    spotDiff.onload = one;
+    spotBase.onerror = one;
+    spotDiff.onerror = one;
+    spotBase.src = "img/shophouse.jpg";
+    spotDiff.src = "img/shophouse-b.jpg";
+  }
+  function paintDiff(canvas) {
+    var ctx = canvas.getContext("2d");
+    canvas.width = 1152;
+    canvas.height = 864;
+    if (!spotDiff || !spotDiff.naturalWidth) return;
+    ctx.drawImage(spotDiff, 0, 0, 1152, 864);
+    var names = SPOT_LEVELS[game.level] || SPOT_LEVELS.easy;
+    SPOTS.forEach(function (spot) {
+      if (names.indexOf(spot.name) >= 0) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(spot.x / 100 * 1152, spot.y / 100 * 864, (spot.rx + 2) / 100 * 1152, (spot.ry + 2) / 100 * 864, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(spotBase, 0, 0, 1152, 864);
+      ctx.restore();
+    });
+  }
   function startSpot() {
     var swapped = lastSet("nye-spot") === true ? false : true;
     if (lastSet("nye-spot") == null) swapped = false;
     remember("nye-spot", swapped);
-    game = { kind: "spot", turn: "red", scores: { red: 0, green: 0 }, found: [], miss: null, done: false, swapped: swapped };
+    game = { kind: "spot", level: chosenLevel, found: [], hint: "", done: false, swapped: swapped, ready: false };
     show("spot");
+    loadSpotImages(function () {
+      if (game && game.kind === "spot") {
+        game.ready = true;
+        render();
+      }
+    });
   }
   function renderSpot() {
-    if (game.done) return renderWin(RULES.higherScore(game.scores), startSpot);
-    function picture(src) {
-      var wrap = el("div", { class: "spot-pic", "data-pic": src });
-      wrap.append(el("img", { src: "img/" + src + ".jpg", alt: "Shophouse street" }));
+    if (game.done) return renderPraise("Happy New Year 2027!", startSpot, true);
+    var spots = activeSpots();
+    function picture(kind) {
+      var wrap = el("div", { class: "spot-pic", "data-pic": kind });
+      if (kind === "diff") {
+        var canvas = el("canvas", { width: "1152", height: "864", "aria-label": "Shophouse street" });
+        wrap.append(canvas);
+        if (game.ready) paintDiff(canvas);
+      } else {
+        wrap.append(el("img", { src: "img/shophouse.jpg", alt: "Shophouse street" }));
+      }
       var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 100 100");
       svg.setAttribute("preserveAspectRatio", "none");
-      game.found.forEach(function (index) {
-        var spot = SPOTS[index];
+      game.found.forEach(function (name) {
+        var spot = SPOTS.filter(function (item) { return item.name === name; })[0];
         var halo = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
         halo.setAttribute("cx", spot.x);
         halo.setAttribute("cy", spot.y);
@@ -425,94 +548,71 @@
         ring.setAttribute("rx", spot.rx);
         ring.setAttribute("ry", spot.ry);
         ring.setAttribute("fill", "none");
-        ring.setAttribute("stroke", "#b3261e");
+        ring.setAttribute("stroke", "#1a2c4e");
         ring.setAttribute("stroke-width", "5");
         ring.setAttribute("vector-effect", "non-scaling-stroke");
         svg.append(halo, ring);
       });
-      if (game.miss) {
-        var cross = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        cross.setAttribute("x", game.miss.x);
-        cross.setAttribute("y", game.miss.y);
-        cross.setAttribute("fill", "#9e2330");
-        cross.setAttribute("font-size", "8");
-        cross.textContent = "×";
-        svg.append(cross);
-      }
       wrap.append(svg);
       wrap.addEventListener("click", function (event) { tapSpot(event, wrap); });
       return wrap;
     }
-    var left = 6 - game.found.length;
-    var marks = el("div", { class: "marks" });
-    for (var i = 0; i < 6; i++) marks.append(el("i", { class: i < game.found.length ? "" : "off", text: i < game.found.length ? "✓" : "" }));
+    var pics = game.swapped ? [picture("diff"), picture("base")] : [picture("base"), picture("diff")];
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner(game.turn, teamName(game.turn) + " team's turn", "Spot the difference"),
-      howto("Take turns to tap a difference. Each one found is circled and scores a point."),
+      banner("Spot the difference", LEVELS[game.level].label),
+      howto("Tap a difference. Each one found is circled."),
       el("div", { class: "main game-spot" }, [
-        el("div", { class: "pics" }, game.swapped ? [picture("shophouse-b"), picture("shophouse")] : [picture("shophouse"), picture("shophouse-b")]),
+        el("div", { class: "pics" }, pics),
         el("div", { class: "panel side" }, [
-          el("h2", { text: "Differences left" }),
-          el("div", { class: "left-count" }, [el("b", { text: String(left) }), el("span", { class: "small", text: "of 6" })]),
-          marks,
-          el("h2", { text: "Score" }),
-          scoreRow("red"), scoreRow("green"),
+          el("h2", { text: "Find them" }),
+          el("p", { class: "small", text: "Tap the picture where something has changed." }),
+          hintLine(game.hint),
           el("div", { class: "spacer" }),
           el("button", { type: "button", text: "Show all", onclick: showAllSpot }),
+          el("button", { type: "button", text: "Play again", onclick: startSpot }),
           homeButton()
         ])
       ])
     ]));
   }
-  function scoreRow(team) {
-    return el("div", { class: "score-row" + (game.turn === team ? " turn" : "") }, [
-      stone(team), el("span", { class: "score-name", text: teamName(team) + " team" }), el("span", { class: "score-num", text: String(game.scores[team]) })
-    ]);
-  }
   function tapSpot(event, wrap) {
-    if (game.miss) return;
+    if (game.done) return;
     var rect = wrap.getBoundingClientRect();
     var x = ((event.clientX - rect.left) / rect.width) * 100;
     var y = ((event.clientY - rect.top) / rect.height) * 100;
-    var hit = -1;
+    var hit = null;
     var best = Infinity;
-    SPOTS.forEach(function (spot, index) {
-      if (game.found.indexOf(index) >= 0) return;
+    activeSpots().forEach(function (spot) {
+      if (game.found.indexOf(spot.name) >= 0) return;
       var dx = (x - spot.x) / (spot.rx + 3);
       var dy = (y - spot.y) / (spot.ry + 3);
       var dist = dx * dx + dy * dy;
       if (dist <= 1 && dist < best) {
         best = dist;
-        hit = index;
+        hit = spot.name;
       }
     });
-    if (hit >= 0) {
+    if (hit) {
       game.found.push(hit);
-      game.scores[game.turn] += 1;
-      if (game.found.length === 6) game.done = true;
-      else game.turn = other(game.turn);
+      game.hint = "";
+      if (game.found.length === activeSpots().length) game.done = true;
       render();
       return;
     }
-    game.miss = { x: x, y: y };
+    game.hint = "Try another one";
     render();
-    setTimeout(function () {
-      game.miss = null;
-      game.turn = other(game.turn);
-      render();
-    }, 1000);
   }
   function showAllSpot() {
-    SPOTS.forEach(function (_, index) {
-      if (game.found.indexOf(index) < 0) game.found.push(index);
+    activeSpots().forEach(function (spot) {
+      if (game.found.indexOf(spot.name) < 0) game.found.push(spot.name);
     });
     game.done = true;
     render();
   }
 
   function startSound() {
-    var order = freshOrder(SOUNDS.map(function (item) { return item.id; }), "nye-sound");
-    game = { kind: "sound", turn: "red", scores: { red: 0, green: 0 }, round: 0, picked: null, results: [], audio: null, order: order };
+    var order = freshPick(SOUNDS.map(function (item) { return item.id; }), 4, "nye-sound-" + chosenLevel);
+    game = { kind: "sound", level: chosenLevel, round: 0, picked: null, hint: "", audio: null, order: order, choiceOrder: null, choiceRound: -1 };
     show("sound");
   }
   function soundItem() {
@@ -525,27 +625,27 @@
     game.audio = new Audio("sounds/" + item.file + ".mp3");
     game.audio.play().catch(function () {});
   }
+  function soundChoices(item) {
+    var count = levelInfo().choices;
+    var wrongs = shuffle(Object.keys(PICS).filter(function (pic) { return pic !== item.pic; }));
+    return shuffle([item.pic].concat(wrongs.slice(0, count - 1)));
+  }
   function renderSound() {
-    if (game.round >= 8) return renderWin(RULES.higherScore(game.scores), startSound);
+    if (game.round >= game.order.length) return renderPraise("Happy New Year 2027!", startSound, true);
     var item = soundItem();
-    var choices = shuffle([item.pic].concat(item.wrong));
-    if (game.choiceOrder && game.choiceRound === game.round) choices = game.choiceOrder;
-    else { game.choiceOrder = choices; game.choiceRound = game.round; }
-    var row = el("div", { class: "choices" });
+    var choices = game.choiceOrder && game.choiceRound === game.round ? game.choiceOrder : soundChoices(item);
+    game.choiceOrder = choices;
+    game.choiceRound = game.round;
+    var row = el("div", { class: "choices n" + choices.length });
     choices.forEach(function (pic) {
-      var button = el("button", { class: "ch" + (game.picked ? (pic === item.pic ? " right" : game.picked === pic ? " wrong" : "") : ""), type: "button", "data-pic": pic, onclick: function () { pickSound(pic); } }, [
+      var button = el("button", { class: "ch" + (game.picked === pic && pic === item.pic ? " right" : ""), type: "button", "data-pic": pic, onclick: function () { pickSound(pic); } }, [
         photo(pic),
         el("span", { class: "nm", text: PICS[pic] })
       ]);
       row.append(button);
     });
-    var marks = el("div", { class: "rounds" });
-    for (var i = 0; i < 8; i++) {
-      var mark = game.results[i];
-      marks.append(el("i", { class: mark ? mark : (i === game.round ? "now" : ""), text: mark === "red" ? "R" : mark === "green" ? "G" : "" }));
-    }
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner(game.turn, teamName(game.turn) + " team's turn", "Guess the sound, sound " + (game.round + 1) + " of 8"),
+      banner("Guess the sound", "Sound " + (game.round + 1) + " of " + game.order.length),
       howto("Listen to the sound, then tap the picture that makes it."),
       el("div", { class: "main game-sound" }, [
         el("div", { class: "play" }, [
@@ -556,42 +656,52 @@
               return play;
             })(),
             el("div", { class: "small", text: "Play sound" }),
-            el("p", { class: "small", text: "Tap to hear it again" })
+            el("p", { class: "small", text: "Tap to hear it again" }),
+            hintLine(game.hint)
           ]),
           row
         ]),
-        scorePanel(game.scores, game.turn, [el("p", { class: "small", text: "Sounds played" }), marks, el("div", { class: "spacer" }), homeButton()])
+        el("div", { class: "panel side" }, [
+          el("h2", { text: LEVELS[game.level].label }),
+          el("p", { class: "small", text: "Tap Play sound, then choose the picture." }),
+          el("div", { class: "spacer" }),
+          homeButton()
+        ])
       ])
     ]));
   }
   function pickSound(pic) {
     if (game.picked) return;
     var item = soundItem();
-    game.picked = pic;
-    if (pic === item.pic) {
-      game.scores[game.turn] += 1;
-      game.results[game.round] = game.turn;
-    } else {
-      game.results[game.round] = "none";
+    if (pic !== item.pic) {
+      game.hint = "Try another one";
+      render();
+      return;
     }
+    game.picked = pic;
+    game.hint = "";
     render();
     setTimeout(function () {
+      if (!game || game.kind !== "sound") return;
       game.round += 1;
       game.picked = null;
-      game.turn = other(game.turn);
+      game.choiceOrder = null;
       render();
-    }, 1400);
+    }, 900);
   }
 
   function startC4() {
-    game = { kind: "c4", board: emptyC4(), turn: "red", scores: { red: 0, green: 0 }, gameNo: 1, history: [], last: null, hover: 3, over: null, lock: false };
+    game = { kind: "c4", board: emptyC4(), turn: "red", history: [], last: null, hover: 3, result: null, lock: false };
     show("c4");
   }
   function emptyC4() {
     return Array.from({ length: 6 }, function () { return Array(7).fill(""); });
   }
   function renderC4() {
-    if (game.over) return renderWin(game.over, startC4);
+    if (game.result) {
+      var note = game.result === "draw" ? "The board is full. Happy New Year 2027!" : sideName(game.result) + " got the line. Happy New Year 2027!";
+      return renderPraise(note, startC4, false);
+    }
     var arrows = el("div", { class: "arrows" });
     var board = el("div", { class: "c4" });
     for (var c = 0; c < 7; c++) {
@@ -621,20 +731,18 @@
       }
     }
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner(game.turn, teamName(game.turn) + " team's turn", "Connect Four, game " + game.gameNo + " of 3"),
-      howto("Tap a column to drop a disc. Four in a row wins the game. Best of three."),
+      banner(sideName(game.turn) + " to play", "Connect Four"),
+      howto("Tap a column to drop a disc. Four in a row makes a line. The room plays together."),
       el("div", { class: "main game-c4" }, [
-        scorePanel(game.scores, game.turn, [
-          el("div", { class: "legend" }, [
-            el("div", {}, [stone("red"), document.createTextNode("Red discs")]),
-            el("div", {}, [stone("green"), document.createTextNode("Green discs")]),
-            el("div", { text: "Last disc has a gold ring" })
-          ])
-        ], "Games won"),
         el("div", { class: "c4-wrap" }, [arrows, board]),
         el("div", { class: "panel side" }, [
           el("h2", { text: "This turn" }),
-          el("p", { class: "small", text: teamName(game.turn) + " team, tap a column. The arrow shows where the disc will drop." }),
+          el("p", { class: "small", text: sideName(game.turn) + " taps a column. The arrow shows where the disc will drop." }),
+          el("div", { class: "legend" }, [
+            el("div", { text: "Red discs play first" }),
+            el("div", { text: "Light discs play second" }),
+            el("div", { text: "Last disc has a gold ring" })
+          ]),
           el("div", { class: "spacer" }),
           el("button", { type: "button", text: "Undo", onclick: undoC4 }),
           el("button", { type: "button", text: "New game", onclick: startC4 }),
@@ -658,112 +766,131 @@
     });
   }
   function dropC4(col) {
-    if (game.lock) return;
+    if (game.lock || game.result) return;
     var row = RULES.connectDropRow(game.board, col);
     if (row < 0) return;
     game.board[row][col] = game.turn;
-    game.history.push({ r: row, c: col, team: game.turn });
+    game.history.push({ r: row, c: col, side: game.turn });
     game.last = { r: row, c: col };
     game.drop = true;
     var win = RULES.connectWinner(game.board);
     if (win) {
-      game.scores[win.team] += 1;
-      var match = RULES.matchOver(game.scores, 2);
-      if (match) { game.over = match; render(); return; }
-      game.lock = true;
+      game.result = win.team;
       render();
-      setTimeout(nextC4, 900);
       return;
     }
     if (game.history.length === 42) {
-      game.lock = true;
+      game.result = "draw";
       render();
-      setTimeout(nextC4, 900);
       return;
     }
     game.turn = other(game.turn);
     render();
   }
-  function nextC4() {
-    game.board = emptyC4();
-    game.history = [];
-    game.last = null;
-    game.turn = "red";
-    game.gameNo += 1;
-    game.lock = false;
-    render();
-  }
   function undoC4() {
+    if (game.result) game.result = null;
     var last = game.history.pop();
     if (!last) return;
     game.board[last.r][last.c] = "";
-    game.turn = last.team;
+    game.turn = last.side;
     game.last = game.history.length ? { r: game.history[game.history.length - 1].r, c: game.history[game.history.length - 1].c } : null;
     game.lock = false;
     render();
   }
 
   function startReveal() {
-    var order = freshOrder(REVEAL.map(function (item) { return item.id; }), "nye-reveal");
-    game = { kind: "reveal", index: 0, open: [], scores: { red: 0, green: 0 }, revealed: false, done: false, order: order };
+    var order = freshPick(REVEAL.map(function (item) { return item.id; }), 3, "nye-reveal-" + chosenLevel);
+    game = { kind: "reveal", level: chosenLevel, index: 0, open: [], revealed: false, done: false, hint: "", order: order, choices: null };
     show("reveal");
   }
+  function revealPic() {
+    return REVEAL.filter(function (item) { return item.id === game.order[game.index]; })[0];
+  }
+  function revealChoices() {
+    if (game.choices) return game.choices;
+    var pic = revealPic();
+    var others = shuffle(REVEAL.filter(function (item) { return item.id !== pic.id; })).slice(0, 2);
+    game.choices = shuffle([pic].concat(others));
+    return game.choices;
+  }
   function renderReveal() {
-    if (game.done) return renderWin(RULES.higherScore(game.scores), startReveal);
-    var pic = REVEAL.filter(function (item) { return item.id === game.order[game.index]; })[0];
-    var cover = el("div", { class: "cover" });
-    for (var i = 0; i < 30; i++) cover.append(el("i", { class: game.revealed || game.open.indexOf(i) >= 0 ? "open" : "" }));
+    if (game.done) return renderPraise("Happy New Year 2027!", startReveal, true);
+    var pic = revealPic();
+    var tiles = levelInfo().tiles;
+    var cover = el("div", { class: "cover t" + tiles });
+    for (var i = 0; i < tiles; i++) {
+      (function (index) {
+        var open = game.revealed || game.open.indexOf(index) >= 0;
+        cover.append(el("button", {
+          class: open ? "open" : "",
+          type: "button",
+          "aria-label": open ? "Open tile" : "Open a tile",
+          onclick: function () { openTile(index); }
+        }));
+      })(i);
+    }
     var frame = el("div", { class: "frame" }, [photo(pic.id), cover]);
     if (game.revealed) frame.append(el("div", { class: "caption", text: pic.name }));
-    var marks = el("div", { class: "pairs" });
-    for (var n = 0; n < 6; n++) marks.append(el("i", { class: n < game.index || game.revealed ? "on" : "", text: n < game.index ? "✓" : "" }));
-    var right = el("div", { class: "panel side" }, [
-      el("button", { class: "primary", type: "button", text: "Reveal more", onclick: revealMore }),
-      el("h2", { text: "Which team got it?" }),
-      el("div", { class: "got" }, [
-        el("button", { type: "button", onclick: function () { awardReveal("red"); } }, [stone("red"), document.createTextNode("Red team")]),
-        el("button", { type: "button", onclick: function () { awardReveal("green"); } }, [stone("green"), document.createTextNode("Green team")])
-      ]),
-      el("div", { class: "spacer" }),
-      game.revealed
-        ? el("button", { type: "button", text: game.index === 5 ? "See the winner" : "Next picture", onclick: nextReveal })
-        : el("button", { type: "button", text: "Show answer", onclick: function () { game.revealed = true; render(); } })
-    ]);
+    var side = [
+      el("h2", { text: LEVELS[game.level].label }),
+      el("p", { class: "small", text: "Tap a tile to open it." }),
+      hintLine(game.hint)
+    ];
+    if (levelInfo().answers && !game.revealed) {
+      revealChoices().forEach(function (choice) {
+        side.push(el("button", { type: "button", "data-answer": choice.id, text: choice.name, onclick: function () { answerReveal(choice.id); } }));
+      });
+    }
+    if (!levelInfo().answers && !game.revealed) {
+      side.push(el("button", { type: "button", text: "Show answer", onclick: function () { game.revealed = true; game.hint = ""; render(); } }));
+    }
+    if (game.revealed) {
+      side.push(el("button", { class: "primary", type: "button", text: game.index === game.order.length - 1 ? "Finish" : "Next picture", onclick: nextReveal }));
+    }
+    side.push(el("div", { class: "spacer" }));
+    side.push(homeButton());
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner("", "Everyone, look at the picture", "Picture reveal, picture " + (game.index + 1) + " of 6"),
-      howto("The picture opens bit by bit. Call out when you know what it is."),
+      banner("Picture reveal", "Picture " + (game.index + 1) + " of " + game.order.length),
+      howto(levelInfo().answers ? "Open the tiles, then tap the name of the picture." : "Open the tiles. Pauline can tap Show answer."),
       el("div", { class: "main game-reveal" }, [
-        scorePanel(game.scores, null, [el("p", { class: "small", text: "Pictures played" }), marks, el("div", { class: "spacer" }), homeButton()]),
         el("div", { class: "stage" }, [frame]),
-        right
+        el("div", { class: "panel side" }, side)
       ])
     ]));
   }
-  function revealMore() {
-    if (game.revealed) return;
-    var closed = [];
-    for (var i = 0; i < 30; i++) if (game.open.indexOf(i) < 0) closed.push(i);
-    shuffle(closed).slice(0, 2).forEach(function (i) { game.open.push(i); });
+  function openTile(index) {
+    if (game.revealed || game.open.indexOf(index) >= 0) return;
+    game.open.push(index);
     render();
   }
-  function awardReveal(team) {
+  function answerReveal(id) {
     if (game.revealed) return;
-    game.scores[team] += 1;
+    if (id !== revealPic().id) {
+      game.hint = "Try another one";
+      render();
+      return;
+    }
     game.revealed = true;
+    game.hint = "";
     render();
   }
   function nextReveal() {
-    if (game.index >= 5) { game.done = true; render(); return; }
+    if (game.index >= game.order.length - 1) { game.done = true; render(); return; }
     game.index += 1;
     game.open = [];
     game.revealed = false;
+    game.hint = "";
+    game.choices = null;
     render();
   }
 
   function startThen() {
-    var left = freshOrder(THEN[0].map(function (pair) { return pair.id; }), "nye-then-0-left");
-    var order = freshOrder(THEN[0].map(function (pair) { return pair.now; }), "nye-then-0-right");
-    game = { kind: "then", round: 0, turn: "red", scores: { red: 0, green: 0 }, matched: [], selected: null, left: left, order: order, done: false };
+    var count = levelInfo().pairs;
+    var left = freshPick(THEN[0].map(function (pair) { return pair.id; }), count, "nye-then-0-left-" + chosenLevel);
+    var order = freshOrder(left.map(function (id) {
+      return THEN[0].filter(function (pair) { return pair.id === id; })[0].now;
+    }), "nye-then-0-right-" + chosenLevel);
+    game = { kind: "then", level: chosenLevel, round: 0, matched: [], selected: null, left: left, order: order, done: false, hint: "", need: count };
     show("then");
   }
   function thenPairs() {
@@ -773,11 +900,11 @@
     });
   }
   function renderThen() {
-    if (game.done) return renderWin(RULES.higherScore(game.scores), startThen);
+    if (game.done) return renderPraise("Happy New Year 2027!", startThen, true);
     var pairs = thenPairs();
     var board = el("div", { class: "tn", id: "then-board" });
-    var left = el("div", { class: "col" }, [el("div", { class: "hd", text: "Then" })]);
-    var right = el("div", { class: "col" }, [el("div", { class: "hd", text: "Now" })]);
+    var left = el("div", { class: "col n" + pairs.length }, [el("div", { class: "hd", text: "Then" })]);
+    var right = el("div", { class: "col n" + pairs.length }, [el("div", { class: "hd", text: "Now" })]);
     pairs.forEach(function (pair) {
       var done = game.matched.indexOf(pair.id) >= 0;
       left.append(el("button", {
@@ -801,12 +928,14 @@
     svg.setAttribute("class", "lines");
     board.append(left, right, svg);
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner(game.turn, teamName(game.turn) + " team's turn", "Then and Now, round " + (game.round + 1) + " of 2"),
+      banner("Then and Now", "Round " + (game.round + 1) + " of 2"),
       howto("Tap an old thing, then tap the new thing that does the same job."),
       el("div", { class: "main game-then" }, [
         board,
-        scorePanel(game.scores, game.turn, [
-          el("p", { class: "small", text: "Pairs matched " + game.matched.length + " of 4" }),
+        el("div", { class: "panel side" }, [
+          el("h2", { text: LEVELS[game.level].label }),
+          el("p", { class: "small", text: "Match each old thing with the new one." }),
+          hintLine(game.hint),
           el("div", { class: "spacer" }),
           homeButton()
         ])
@@ -816,26 +945,30 @@
   }
   function drawThenLines() {
     var board = document.getElementById("then-board");
-    if (!board) return;
+    if (!board || !game || game.kind !== "then") return;
     var svg = board.querySelector(".lines");
     var box = board.getBoundingClientRect();
     svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
     var html = "";
     game.matched.forEach(function (id) {
       var pair = THEN[game.round].filter(function (item) { return item.id === id; })[0];
-      var a = board.querySelector('[data-old="' + id + '"]').getBoundingClientRect();
-      var b = board.querySelector('[data-now="' + pair.now + '"]').getBoundingClientRect();
-      var x1 = a.right - box.left;
-      var y1 = a.top + a.height / 2 - box.top;
-      var x2 = b.left - box.left;
-      var y2 = b.top + b.height / 2 - box.top;
-      html += '<path d="M' + x1 + " " + y1 + " C" + (x1 + 40) + " " + y1 + " " + (x2 - 40) + " " + y2 + " " + x2 + " " + y2 + '" fill="none" stroke="#1b4d52" stroke-width="8" stroke-linecap="round"/>';
+      var a = board.querySelector('[data-old="' + id + '"]');
+      var b = board.querySelector('[data-now="' + pair.now + '"]');
+      if (!a || !b) return;
+      var ar = a.getBoundingClientRect();
+      var br = b.getBoundingClientRect();
+      var x1 = ar.right - box.left;
+      var y1 = ar.top + ar.height / 2 - box.top;
+      var x2 = br.left - box.left;
+      var y2 = br.top + br.height / 2 - box.top;
+      html += '<path d="M' + x1 + " " + y1 + " C" + (x1 + 40) + " " + y1 + " " + (x2 - 40) + " " + y2 + " " + x2 + " " + y2 + '" fill="none" stroke="#1a2c4e" stroke-width="8" stroke-linecap="round"/>';
     });
     svg.innerHTML = html;
   }
   function pickOld(id) {
     if (game.matched.indexOf(id) >= 0) return;
     game.selected = id;
+    game.hint = "";
     render();
   }
   function pickNow(nowId) {
@@ -843,21 +976,23 @@
     var pair = THEN[game.round].filter(function (item) { return item.id === game.selected; })[0];
     if (pair.now === nowId) {
       game.matched.push(pair.id);
-      game.scores[game.turn] += 1;
       game.selected = null;
-      if (game.matched.length === 4) {
+      game.hint = "";
+      if (game.matched.length === game.need) {
         if (game.round === 0) {
           game.round = 1;
           game.matched = [];
-          game.left = freshOrder(THEN[1].map(function (item) { return item.id; }), "nye-then-1-left");
-          game.order = freshOrder(THEN[1].map(function (item) { return item.now; }), "nye-then-1-right");
+          game.left = freshPick(THEN[1].map(function (item) { return item.id; }), game.need, "nye-then-1-left-" + chosenLevel);
+          game.order = freshOrder(game.left.map(function (id) {
+            return THEN[1].filter(function (item) { return item.id === id; })[0].now;
+          }), "nye-then-1-right-" + chosenLevel);
         } else game.done = true;
       }
       render();
       return;
     }
     game.selected = null;
-    game.turn = other(game.turn);
+    game.hint = "Try another one";
     render();
   }
 
@@ -898,7 +1033,7 @@
     var soFar = warmMinutes(warmSeconds(game.index));
     var whole = warmMinutes(warmSeconds(WARMUP.length - 1));
     app.replaceChildren(el("main", { class: "screen" }, [
-      banner("", "Chair exercise warm-up", "Video " + (game.index + 1) + " of " + WARMUP.length),
+      banner("Chair exercise warm-up", "Video " + (game.index + 1) + " of " + WARMUP.length),
       howto("Sit tall and follow the video. Move only as far as is comfortable. About " + whole + " minutes."),
       el("div", { class: "main game-warm" }, [
         stage,
@@ -918,6 +1053,7 @@
 
   function render() {
     if (screen === "menu") renderMenu();
+    else if (screen === "level") renderLevel();
     else if (screen === "warm") renderWarm();
     else if (screen === "ttt") renderTtt();
     else if (screen === "memory") renderMemory();
@@ -934,7 +1070,7 @@
   window.addEventListener("offline", function () { if (screen === "warm") render(); });
   if (location.search.indexOf("test=1") >= 0) {
     globalThis.GAMESDAY = {
-      state: function () { return { screen: screen, game: game, spots: SPOTS, sounds: SOUNDS, then: THEN, reveal: REVEAL }; },
+      state: function () { return { screen: screen, game: game, level: chosenLevel, spots: SPOTS, sounds: SOUNDS, then: THEN, reveal: REVEAL }; },
       show: show
     };
   }
